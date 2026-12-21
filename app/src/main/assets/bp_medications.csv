@@ -1,0 +1,99 @@
+# Pulseline blood pressure medication list. name,brands (semicolon separated),type,combination
+# Common US blood pressure medicines by generic name. Brand lists are common examples, not complete.
+# Not dosing information. Any medicine can also be typed in by hand.
+name,brands,type,combination
+Hydrochlorothiazide,Microzide,Thiazide diuretic,no
+Chlorthalidone,Thalitone;Hygroton,Thiazide diuretic,no
+Indapamide,,Thiazide diuretic,no
+Metolazone,,Thiazide diuretic,no
+Chlorothiazide,Diuril,Thiazide diuretic,no
+Furosemide,Lasix,Loop diuretic,no
+Bumetanide,Bumex,Loop diuretic,no
+Torsemide,Soaanz;Demadex,Loop diuretic,no
+Ethacrynic acid,Edecrin,Loop diuretic,no
+Spironolactone,Aldactone;CaroSpir,Potassium-sparing diuretic,no
+Eplerenone,Inspra,Potassium-sparing diuretic,no
+Amiloride,,Potassium-sparing diuretic,no
+Triamterene,Dyrenium,Potassium-sparing diuretic,no
+Atenolol,Tenormin,Beta blocker,no
+Metoprolol tartrate,Lopressor,Beta blocker,no
+Metoprolol succinate,Toprol-XL;Kapspargo Sprinkle,Beta blocker,no
+Bisoprolol,,Beta blocker,no
+Nebivolol,Bystolic,Beta blocker,no
+Propranolol,Inderal LA;InnoPran XL,Beta blocker,no
+Nadolol,Corgard,Beta blocker,no
+Acebutolol,,Beta blocker,no
+Betaxolol,,Beta blocker,no
+Pindolol,,Beta blocker,no
+Timolol,,Beta blocker,no
+Carvedilol,Coreg;Coreg CR,Alpha-beta blocker,no
+Labetalol,,Alpha-beta blocker,no
+Lisinopril,Zestril;Prinivil;Qbrelis,ACE inhibitor,no
+Enalapril,Vasotec;Epaned,ACE inhibitor,no
+Ramipril,Altace,ACE inhibitor,no
+Benazepril,Lotensin,ACE inhibitor,no
+Quinapril,Accupril,ACE inhibitor,no
+Fosinopril,,ACE inhibitor,no
+Captopril,,ACE inhibitor,no
+Perindopril,,ACE inhibitor,no
+Trandolapril,,ACE inhibitor,no
+Moexipril,,ACE inhibitor,no
+Losartan,Cozaar,ARB (angiotensin receptor blocker),no
+Valsartan,Diovan,ARB (angiotensin receptor blocker),no
+Irbesartan,Avapro,ARB (angiotensin receptor blocker),no
+Olmesartan,Benicar,ARB (angiotensin receptor blocker),no
+Telmisartan,Micardis,ARB (angiotensin receptor blocker),no
+Candesartan,Atacand,ARB (angiotensin receptor blocker),no
+Azilsartan,Edarbi,ARB (angiotensin receptor blocker),no
+Eprosartan,,ARB (angiotensin receptor blocker),no
+Amlodipine,Norvasc;Katerzia;Norliqva,Calcium channel blocker,no
+Levamlodipine,Conjupri,Calcium channel blocker,no
+Nifedipine,Procardia XL;Adalat CC,Calcium channel blocker,no
+Felodipine,,Calcium channel blocker,no
+Isradipine,,Calcium channel blocker,no
+Nicardipine,,Calcium channel blocker,no
+Nisoldipine,Sular,Calcium channel blocker,no
+Diltiazem,Cardizem;Cardizem CD;Cardizem LA;Tiazac;Cartia XT,Calcium channel blocker,no
+Verapamil,Calan;Calan SR;Verelan,Calcium channel blocker,no
+Aliskiren,Tekturna,Renin inhibitor,no
+Doxazosin,Cardura,Alpha blocker,no
+Prazosin,Minipress,Alpha blocker,no
+Terazosin,,Alpha blocker,no
+Clonidine,Catapres;Catapres-TTS,Central alpha agonist,no
+Methyldopa,,Central alpha agonist,no
+Guanfacine,Tenex,Central alpha agonist,no
+Hydralazine,,Vasodilator,no
+Minoxidil (tablets),,Vasodilator,no
+Aprocitentan,Tryvio,Endothelin receptor antagonist,no
+Amlodipine / benazepril,Lotrel,ACE inhibitor + calcium channel blocker,yes
+Perindopril / amlodipine,Prestalia,ACE inhibitor + calcium channel blocker,yes
+Trandolapril / verapamil,Tarka,ACE inhibitor + calcium channel blocker,yes
+Lisinopril / hydrochlorothiazide,Zestoretic,ACE inhibitor + diuretic,yes
+Enalapril / hydrochlorothiazide,Vaseretic,ACE inhibitor + diuretic,yes
+Benazepril / hydrochlorothiazide,Lotensin HCT,ACE inhibitor + diuretic,yes
+Quinapril / hydrochlorothiazide,Accuretic,ACE inhibitor + diuretic,yes
+Fosinopril / hydrochlorothiazide,,ACE inhibitor + diuretic,yes
+Captopril / hydrochlorothiazide,,ACE inhibitor + diuretic,yes
+Amlodipine / valsartan,Exforge,ARB + calcium channel blocker,yes
+Amlodipine / olmesartan,Azor,ARB + calcium channel blocker,yes
+Telmisartan / amlodipine,Twynsta,ARB + calcium channel blocker,yes
+Amlodipine / valsartan / hydrochlorothiazide,Exforge HCT,ARB + calcium channel blocker + diuretic,yes
+Olmesartan / amlodipine / hydrochlorothiazide,Tribenzor,ARB + calcium channel blocker + diuretic,yes
+Losartan / hydrochlorothiazide,Hyzaar,ARB + diuretic,yes
+Valsartan / hydrochlorothiazide,Diovan HCT,ARB + diuretic,yes
+Irbesartan / hydrochlorothiazide,Avalide,ARB + diuretic,yes
+Olmesartan / hydrochlorothiazide,Benicar HCT,ARB + diuretic,yes
+Telmisartan / hydrochlorothiazide,Micardis HCT,ARB + diuretic,yes
+Candesartan / hydrochlorothiazide,Atacand HCT,ARB + diuretic,yes
+Azilsartan / chlorthalidone,Edarbyclor,ARB + diuretic,yes
+Bisoprolol / hydrochlorothiazide,Ziac,Beta blocker + diuretic,yes
+Metoprolol succinate / hydrochlorothiazide,Dutoprol,Beta blocker + diuretic,yes
+Metoprolol tartrate / hydrochlorothiazide,,Beta blocker + diuretic,yes
+Atenolol / chlorthalidone,Tenoretic,Beta blocker + diuretic,yes
+Propranolol / hydrochlorothiazide,,Beta blocker + diuretic,yes
+Spironolactone / hydrochlorothiazide,Aldactazide,Diuretic combination,yes
+Triamterene / hydrochlorothiazide,Maxzide;Dyazide,Diuretic combination,yes
+Amiloride / hydrochlorothiazide,,Diuretic combination,yes
+Aliskiren / hydrochlorothiazide,,Renin inhibitor + diuretic,yes
+Clonidine / chlorthalidone,Clorpres,Central alpha agonist + diuretic,yes
+Amlodipine / atorvastatin,Caduet,Calcium channel blocker + statin,yes
