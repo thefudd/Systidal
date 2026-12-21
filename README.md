@@ -228,7 +228,7 @@ anything, change medication or ignore symptoms.
 
 ## License
 
-Copyright (C) 2026 thefuddster
+Copyright (C) 2026 thefudd
 
 Pulseline is free software, licensed under the GNU General Public License, version 3 or later
 (GPL-3.0-or-later).
