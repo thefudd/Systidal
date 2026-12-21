@@ -3,6 +3,14 @@
 Each release goes up by 0.01 (1.11, 1.12, …). The version is shown at the top of README.md
 and at the bottom of "What Pulseline does and doesn't do" in Devices.
 
+## 1.22 (Dec 21, 2026)
+
+- Heart rate fix: the smaller second wave in each pulse is no longer counted as a heartbeat. At slower heart
+  rates this could double the reading, or mark a good recording as poor
+- Heart rates, HRV and pulse shapes are worked out again for every stored recording the first time you open the
+  app, so past values and blood pressure estimates may change
+- Measurements restored from a weekly backup without their waveforms are kept, but can't be worked out again
+
 ## 1.21 (Dec 21, 2026)
 
 - Code tidy-up: storage and syncing no longer depend on the screens. Nothing should look or work differently

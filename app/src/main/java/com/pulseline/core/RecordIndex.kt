@@ -20,9 +20,10 @@ data class RecordInfo(
  * waveform isn't stored: it is redrawn from the recording when one is shown.
  *
  * [VERSION] goes up whenever the analysis changes, which makes the app rebuild the index.
+ * Version 2 stopped counting a pulse's second wave as a beat; the columns are the same as in 1.
  */
 object RecordIndex {
-    const val VERSION = 1
+    const val VERSION = 2
     private const val MAGIC = "#pulseline-index"
 
     fun encode(entries: Collection<Pair<RecordInfo, PulseAnalysis>>): String = buildString {
@@ -40,10 +41,15 @@ object RecordIndex {
         }
     }
 
-    /** Parses [text]; returns null if it was written by a different analysis version. Bad lines are skipped. */
-    fun decode(text: String): List<Pair<RecordInfo, PulseAnalysis>>? {
+    /**
+     * Parses [text]; returns null if it was written by a different analysis version. Bad lines are
+     * skipped. [allowOlder] also accepts earlier versions, for measurements whose waveforms are
+     * gone: they can't be worked out again, so older ones are better than none.
+     */
+    fun decode(text: String, allowOlder: Boolean = false): List<Pair<RecordInfo, PulseAnalysis>>? {
         val lines = text.lines()
-        if (lines.firstOrNull()?.trim() != "$MAGIC v$VERSION") return null
+        val version = lines.first().trim().removePrefix("$MAGIC v").toIntOrNull() ?: return null
+        if (version != VERSION && !(allowOlder && version in 1 until VERSION)) return null
         return lines.drop(1).filter { it.isNotBlank() }.mapNotNull { line ->
             runCatching {
                 val c = line.split('\t')

@@ -4,6 +4,7 @@ import android.content.SharedPreferences
 import com.pulseline.TestData
 import com.pulseline.core.CuffReading
 import com.pulseline.core.Dsp
+import com.pulseline.core.RecordIndex
 import com.pulseline.core.RecordInfo
 import com.pulseline.core.WaveformRecord
 import org.junit.Assert.assertArrayEquals
@@ -108,6 +109,19 @@ class StoreTest {
         store.loadPairs()
         store.deleteAll()
         assertEquals(emptyList<File>(), root.walkTopDown().filter { it.isFile }.toList())
+    }
+
+    /** Measurements restored without their waveforms can't be worked out again, so an update mustn't lose them. */
+    @Test fun `measurements restored before an update are kept, and more can be added`() {
+        val (first, second) = TestData.recordings().take(2).map { RecordInfo.of(it) to Dsp.analyze(it.samples()) }
+        fun version1(e: Pair<RecordInfo, com.pulseline.core.PulseAnalysis>) =
+            RecordIndex.encode(listOf(e)).replaceFirst(" v${RecordIndex.VERSION}", " v1")
+        File(root, "record_archive.tsv").writeText(version1(first))
+        File(root, "record_index.tsv").writeText(version1(first))
+        assertEquals(null, store.loadIndex())
+        assertEquals(listOf(first.first.id), store.loadArchive().map { it.first.id })
+        store.restore(store.readBackup(mapOf("record_index.tsv" to version1(second).toByteArray())))
+        assertEquals(setOf(first.first.id, second.first.id), store.loadArchive().map { it.first.id }.toSet())
     }
 
     @Test fun `a cuff reading is stored alone, then linked to its pair`() {

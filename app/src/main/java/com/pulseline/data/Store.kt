@@ -175,7 +175,7 @@ class Store(
     private val archiveFile = File(root, "record_archive.tsv")
 
     fun loadArchive(): List<Pair<RecordInfo, PulseAnalysis>> =
-        archiveFile.takeIf { it.exists() }?.let { runCatching { RecordIndex.decode(it.readText()) }.getOrNull() } ?: emptyList()
+        archiveFile.takeIf { it.exists() }?.let { runCatching { RecordIndex.decode(it.readText(), allowOlder = true) }.getOrNull() } ?: emptyList()
 
     // ---------- backup and restore ----------
 
@@ -218,7 +218,7 @@ class Store(
             BackupContents(
                 list(pairsFile, ::parsePair), list(cuffFile, ::parseCuff), list(medsFile, ::parseMedication),
                 list(doseLogFile, ::parseDose), list(activityFile, ::parseActivity),
-                files[indexFile.name]?.let { RecordIndex.decode(String(it)) }.orEmpty(),
+                files[indexFile.name]?.let { RecordIndex.decode(String(it), allowOlder = true) }.orEmpty(),
             )
         } catch (e: Exception) {
             throw IOException("this backup is damaged.", e)

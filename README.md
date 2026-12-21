@@ -1,6 +1,6 @@
 # Pulseline
 
-**Version 1.21** · see [CHANGELOG.md](CHANGELOG.md) for what changed in each release.
+**Version 1.22** · see [CHANGELOG.md](CHANGELOG.md) for what changed in each release.
 
 An Android app for the Hilo (Aktiia) band and cuff. It downloads the band's 30-second pulse
 recordings, shows heart rate, signal quality and movement, takes paired band-and-cuff readings,

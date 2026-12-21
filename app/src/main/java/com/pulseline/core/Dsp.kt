@@ -184,21 +184,15 @@ object Dsp {
         val ref = if (cleanAmps.size >= 5) median(cleanAmps) else median(a0)
         peaks = peaks.filterIndexed { k, _ -> a0[k] >= 0.4 * ref }
 
+        peaks = withoutSecondWaves(peaks, amps(peaks), hrBand, ::inMotion)
+
         val clean = peaks.map { !inMotion(it) }
-        val ibis = mutableListOf<Double>()
-        for (k in 1 until peaks.size) {
-            if (!clean[k] || !clean[k - 1]) continue
-            val gap = (peaks[k] - peaks[k - 1]).toDouble()
-            if (gap in 33.0..200.0) ibis += gap
-        }
+        val ibis = intervals(peaks, ::inMotion)
         if (ibis.size < 8) return poor(display, motionFraction, ibis.size)
 
-        val ibiArr = ibis.toDoubleArray()
-        val med = median(ibiArr)
+        val med = median(ibis)
         val hr = 60.0 * FS / med
-        val mean = ibiArr.average()
-        val sd = sqrt(ibiArr.sumOf { (it - mean) * (it - mean) } / ibiArr.size)
-        val cv = sd / mean
+        val cv = variation(ibis)
 
         val quality = when {
             ibis.size >= 15 && cv <= 0.12 && motionFraction <= 0.15 -> SignalQuality.GOOD
@@ -255,6 +249,67 @@ object Dsp {
         val rmssd = if (quality == SignalQuality.GOOD) rmssd(shape, feet, refined, clean, med) else null
         return PulseAnalysis(hr, ibis.size + 1, cv, motionFraction, quality, match, features, display, rmssd)
     }
+
+    /** Plausible gaps between neighbouring clean beats, in samples. */
+    private fun intervals(peaks: List<Int>, inMotion: (Int) -> Boolean): DoubleArray =
+        peaks.zipWithNext().filter { (a, b) -> !inMotion(a) && !inMotion(b) }
+            .map { (a, b) -> (b - a).toDouble() }.filter { it in 33.0..200.0 }.toDoubleArray()
+
+    /** Standard deviation as a share of the mean. */
+    private fun variation(v: DoubleArray): Double {
+        val mean = v.average()
+        return sqrt(v.sumOf { (it - mean) * (it - mean) } / v.size) / mean
+    }
+
+    /**
+     * Each pulse can have a smaller second wave, which at slower heart rates comes late enough to
+     * look like a beat of its own. This splits the peaks into tall and short ones by [rises] and
+     * drops the short ones, but only if the tall ones alone keep a steady rhythm, and that rhythm
+     * either fits the signal clearly better or is much more even. Otherwise nothing is changed, so
+     * beats that merely vary in height are kept.
+     */
+    private fun withoutSecondWaves(
+        peaks: List<Int>, rises: DoubleArray, signal: DoubleArray, inMotion: (Int) -> Boolean,
+    ): List<Int> {
+        val sorted = rises.filterIndexed { k, _ -> !inMotion(peaks[k]) }.sorted()
+        if (sorted.size < 12) return peaks
+        // The split that best separates the two groups.
+        val total = sorted.sum()
+        var below = 0.0; var best = 0.0; var split = 0
+        for (k in 1 until sorted.size) {
+            below += sorted[k - 1]
+            val gap = (total - below) / (sorted.size - k) - below / k
+            val score = gap * gap * k * (sorted.size - k)
+            if (score > best) { best = score; split = k }
+        }
+        if (split < sorted.size * 0.1) return peaks
+        if (sorted.take(split).average() > 0.95 * sorted.drop(split).average()) return peaks
+
+        val limit = (sorted[split - 1] + sorted[split]) / 2
+        val tall = peaks.filterIndexed { k, _ -> rises[k] >= limit }
+        val before = intervals(peaks, inMotion)
+        val after = intervals(tall, inMotion)
+        if (before.isEmpty() || after.size < 8 || variation(after) > 0.12) return peaks
+        // The tall ones must run through the whole recording, not just parts of it.
+        if (after.sum() < 0.9 * before.sum()) return peaks
+        val gain = repeats(signal, median(after), inMotion) - repeats(signal, median(before), inMotion)
+        // Either every beat was doubled, so the rhythm itself was wrong, or only some were, which
+        // leaves the rhythm right but makes the gaps uneven.
+        val allDoubled = gain >= 0.15
+        val someDoubled = gain >= -0.05 && variation(after) <= 0.5 * variation(before)
+        return if (allDoubled || someDoubled) tall else peaks
+    }
+
+    /** How well the still parts of [x] match themselves about [lag] samples later (1 = exactly). */
+    private fun repeats(x: DoubleArray, lag: Double, inMotion: (Int) -> Boolean): Double =
+        (lag.toInt() - 4..lag.toInt() + 4).maxOf { l ->
+            var ab = 0.0; var aa = 0.0; var bb = 0.0
+            for (i in 0 until x.size - l) {
+                if (inMotion(i) || inMotion(i + l)) continue
+                ab += x[i] * x[i + l]; aa += x[i] * x[i]; bb += x[i + l] * x[i + l]
+            }
+            if (aa > 0 && bb > 0) ab / sqrt(aa * bb) else 0.0
+        }
 
     /** RMSSD from consecutive clean beats whose intervals are within 20% of the typical one. */
     private fun rmssd(shape: DoubleArray, feet: List<Int>, peaks: List<Int>, clean: List<Boolean>, typicalIbi: Double): Double? {

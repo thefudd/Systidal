@@ -28,6 +28,16 @@ class RecordIndexTest {
 
     @Test fun otherVersionIsRebuilt() = assertNull(RecordIndex.decode("#pulseline-index v0\n"))
 
+    @Test fun olderMeasurementsAreReadOnlyWhenAskedFor() {
+        val now = RecordIndex.encode(TestData.recordings().take(2).map { RecordInfo.of(it) to Dsp.analyze(it.samples()) })
+        val old = now.replaceFirst(" v${RecordIndex.VERSION}", " v1")
+        assertNull(RecordIndex.decode(old))
+        assertEquals(2, RecordIndex.decode(old, allowOlder = true)!!.size)
+        val newer = now.replaceFirst(" v${RecordIndex.VERSION}", " v${RecordIndex.VERSION + 1}")
+        assertNull(RecordIndex.decode(newer, allowOlder = true))
+        assertNull(RecordIndex.decode("", allowOlder = true))
+    }
+
     @Test fun damagedLinesAreSkipped() {
         val good = RecordIndex.encode(TestData.recordings().take(2).map { RecordInfo.of(it) to Dsp.analyze(it.samples()) })
         assertEquals(2, RecordIndex.decode(good + "not\ta\tvalid\tline\n")!!.size)
