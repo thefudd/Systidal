@@ -109,6 +109,16 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         store.todayCardOrder = order
     }
 
+    /** Light, dark, or following the phone. */
+    private val _appearance = MutableStateFlow(com.pulseline.ui.theme.Appearance.resolve(store.appearance))
+    val appearance: StateFlow<String> = _appearance
+    fun setAppearance(mode: String) {
+        _appearance.value = mode
+        store.appearance = mode
+        com.pulseline.ui.theme.Appearance.apply(getApplication(), mode)
+        log("Appearance set to ${com.pulseline.ui.theme.Appearance.label(mode).lowercase()}")
+    }
+
     fun saveSleepEdit(e: com.pulseline.core.SleepEdit) = viewModelScope.launch(Dispatchers.IO) { store.setSleepEdit(e); engine.dataChanged() }
     fun clearSleepEdit(date: java.time.LocalDate) = viewModelScope.launch(Dispatchers.IO) { store.clearSleepEdit(date); engine.dataChanged() }
     fun deleteMedication(id: String) = viewModelScope.launch(Dispatchers.IO) { meds.delete(id) }

@@ -323,6 +323,8 @@ fun TodayScreen(
                     modifier = Modifier.fillMaxWidth().clickable(enabled = latest != null) { latest?.let { onOpen(it.record.id) } },
                     shape = RoundedCornerShape(24.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer),
+                    elevation = cardElevation(),
+                    border = cardBorder(),
                 ) {
                     Column(Modifier.padding(20.dp)) {
                         Row(verticalAlignment = Alignment.CenterVertically) {

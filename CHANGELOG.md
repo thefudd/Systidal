@@ -3,6 +3,14 @@
 Each release goes up by 0.01 (1.11, 1.12, …). The version is shown at the top of README.md
 and at the bottom of "What Pulseline does and doesn't do" in Devices.
 
+## 1.25 (Dec 23, 2026)
+
+- Light and dark modes: Devices > Appearance lets you choose Light, Dark, or follow the phone
+- Cards stand out more from the background: white with a soft shadow on light grey in light mode, and
+  lighter cards with a thin outline on a near-black background in dark mode
+- Band firmware card: a warning that connecting to the Hilo app may update the firmware, and that
+  uninstalling Hilo is the only sure way to prevent it
+
 ## 1.24 (Dec 23, 2026)
 
 - Medication reminders come back every hour until you mark the dose taken or skipped. They stop when the

@@ -21,10 +21,12 @@ import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.DeleteForever
 import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material.icons.rounded.Memory
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Restore
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Storage
+import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material.icons.rounded.Watch
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
@@ -33,6 +35,9 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -52,6 +57,7 @@ import androidx.compose.ui.platform.toClipEntry
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.pulseline.ui.theme.Appearance
 import com.pulseline.ui.theme.Mono
 import com.pulseline.ui.theme.QualityColors
 import kotlinx.coroutines.launch
@@ -152,6 +158,24 @@ fun DevicesScreen(vm: MainViewModel, state: UiState) {
                     }) { Text("Open settings") }
                 }
             }
+        }
+
+        SectionCard(title = "Appearance", icon = Icons.Rounded.Palette) {
+            val appearance by vm.appearance.collectAsStateWithLifecycle()
+            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+                Appearance.ALL.forEachIndexed { i, mode ->
+                    SegmentedButton(
+                        selected = appearance == mode,
+                        onClick = { if (appearance != mode) vm.setAppearance(mode) },
+                        shape = SegmentedButtonDefaults.itemShape(i, Appearance.ALL.size),
+                    ) { Text(Appearance.label(mode)) }
+                }
+            }
+            Spacer(Modifier.height(8.dp))
+            Text(
+                "Phone follows your phone's dark theme setting.",
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
         }
 
         SectionCard(title = "Band storage", icon = Icons.Rounded.Storage) {
@@ -354,8 +378,20 @@ private fun FirmwareCard(vm: MainViewModel, state: UiState) {
             )
         },
     ) {
+        val hilo = rememberHiloInstalled()
+        val updateWarning = @Composable {
+            Spacer(Modifier.height(10.dp))
+            Notice(
+                "If you connect the band to the Hilo app, Hilo may update its firmware, and there's no guarantee Pulseline " +
+                    "will still work afterwards. " +
+                    if (hilo) "To be completely sure the firmware isn't updated, uninstall the Hilo app."
+                    else "The Hilo app isn't installed on this phone, so it can't update the band from here.",
+                Icons.Rounded.Warning, QualityColors.fair,
+            )
+        }
         if (version == null) {
             Text("Sync once to read the band's firmware version.", style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            updateWarning()
             return@SectionCard
         }
         Text(version, style = MaterialTheme.typography.titleMedium)
@@ -385,5 +421,6 @@ private fun FirmwareCard(vm: MainViewModel, state: UiState) {
                 "Pulseline can't look up or install firmware, and never touches the band's update service.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+        updateWarning()
     }
 }

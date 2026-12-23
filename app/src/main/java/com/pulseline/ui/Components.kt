@@ -1,5 +1,6 @@
 package com.pulseline.ui
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
@@ -31,12 +32,28 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pulseline.core.SignalQuality
 import com.pulseline.ui.theme.QualityColors
+
+@Composable
+private fun isLight() = MaterialTheme.colorScheme.background.luminance() > 0.5f
+
+/** A soft shadow under cards in light mode. None in dark mode, where shadows don't show; cards get [cardBorder] instead. */
+@Composable
+fun cardShadow(): Dp = if (isLight()) 3.dp else 0.dp
+
+/** A thin outline around cards in dark mode, so their edges stay crisp. None in light mode. */
+@Composable
+fun cardBorder(): BorderStroke? = if (isLight()) null else BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)
+
+@Composable
+fun cardElevation() = CardDefaults.cardElevation(defaultElevation = cardShadow())
 
 @Composable
 fun SectionCard(
@@ -50,6 +67,8 @@ fun SectionCard(
         modifier = modifier.fillMaxWidth(),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+        elevation = cardElevation(),
+        border = cardBorder(),
     ) {
         Column(Modifier.padding(18.dp)) {
             if (title != null) {

@@ -132,7 +132,8 @@ fun ArrangeCards(order: List<String>, onChange: (List<String>) -> Unit, onDone: 
                 Surface(
                     shape = RoundedCornerShape(16.dp),
                     color = if (lifted) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerLow,
-                    shadowElevation = if (lifted) 6.dp else 0.dp,
+                    shadowElevation = if (lifted) 6.dp else cardShadow(),
+                    border = cardBorder(),
                     modifier = Modifier.fillMaxWidth().height(ROW).zIndex(if (lifted) 1f else 0f)
                         .graphicsLayer { translationY = if (lifted) offset else 0f },
                 ) {

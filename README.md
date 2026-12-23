@@ -1,6 +1,6 @@
 # Pulseline
 
-**Version 1.24** · see [CHANGELOG.md](CHANGELOG.md) for what changed in each release.
+**Version 1.25** · see [CHANGELOG.md](CHANGELOG.md) for what changed in each release.
 
 An Android app for the Hilo (Aktiia) band and cuff. It downloads the band's 30-second pulse
 recordings, shows heart rate, signal quality and movement, takes paired band-and-cuff readings,
@@ -127,6 +127,11 @@ All three can be turned off in Devices > In the background.
 Press and hold any card on Today to arrange them. Drag a card by its handle, or use the arrows,
 then tap **Done**. **Reset to default** puts them back in the original order.
 
+## Light and dark
+
+Devices > Appearance: **Phone** follows your phone's dark theme setting, or choose **Light** or
+**Dark** for Pulseline only.
+
 ## Sleep, resting heart rate and HRV
 
 - **Sleep** comes from the band's own detection: the second value of each 10-minute summary is
@@ -176,6 +181,10 @@ app updates it), you get a notification and Devices shows a "Band firmware" card
 tap "Readings look right", Pulseline won't clear data from the band, so nothing is lost if
 the new firmware sends data differently. Pulseline can't look up or install updates and
 never touches the band's firmware-update service.
+
+**If you connect the band to the Hilo app, Hilo may update its firmware, and there's no
+guarantee Pulseline will still work afterwards.** To be completely sure the firmware isn't
+updated, uninstall the Hilo app.
 
 ## Data saved for export
 

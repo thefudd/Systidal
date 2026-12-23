@@ -88,6 +88,11 @@ class Store(
         get() = prefs.getBoolean("autoBackup", true)
         set(v) = prefs.edit { putBoolean("autoBackup", v) }
 
+    /** "system", "light" or "dark" (see Appearance). */
+    var appearance: String
+        get() = prefs.getString("appearance", "system") ?: "system"
+        set(v) = prefs.edit { putString("appearance", v) }
+
     var lastBackupSec: Long
         get() = prefs.getLong("lastBackup", 0L)
         set(v) = prefs.edit { putLong("lastBackup", v) }

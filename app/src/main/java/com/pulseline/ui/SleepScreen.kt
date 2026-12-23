@@ -73,6 +73,8 @@ fun SleepScreen(
                 modifier = Modifier.fillMaxWidth().clickable { onEdit(n.date) },
                 shape = RoundedCornerShape(20.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                elevation = cardElevation(),
+                border = cardBorder(),
             ) {
                 Column(Modifier.padding(16.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
