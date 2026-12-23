@@ -47,6 +47,7 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalHapticFeedback
 import com.pulseline.ble.GattClient
 import com.pulseline.core.BpModel
+import com.pulseline.core.Charging
 import com.pulseline.core.SignalQuality
 import com.pulseline.data.hidesEstimateOf
 
@@ -262,18 +263,26 @@ fun TodayScreen(
                         Spacer(Modifier.height(12.dp))
                         val byHour = FloatArray(24)
                         for ((t, n) in stepEntries) byHour[((t - start) / 3600).toInt().coerceIn(0, 23)] += n.toFloat()
-                        BarChart(byHour.toList(), maxValue = maxOf(250f, byHour.max()), modifier = Modifier.fillMaxWidth().height(80.dp))
+                        val chargedHours = (0 until 24).filter { h -> Charging.secondsWithin(state.charging, start + h * 3600L, start + (h + 1) * 3600L) > 0 }.toSet()
+                        BarChart(byHour.toList(), maxValue = maxOf(250f, byHour.max()), modifier = Modifier.fillMaxWidth().height(80.dp), charging = chargedHours)
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             for (label in listOf("12 am", "6 am", "12 pm", "6 pm", "")) {
                                 Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             }
                         }
+                        val chargedSec = Charging.secondsWithin(state.charging, start, System.currentTimeMillis() / 1000)
                         if (summaries.isNotEmpty()) {
                             Spacer(Modifier.height(12.dp))
-                            StatRow(
+                            val stats = listOfNotNull(
                                 Triple("Moving", (summaries.sumOf { it.second.movingSec } / 60).toString(), "min"),
                                 Triple("Band worn", "%.1f".format(summaries.sumOf { 600 - it.second.notWornSec } / 3600.0), "h"),
+                                if (chargedSec > 0) Triple("Charging", ((chargedSec + 30) / 60).toString(), "min") else null,
                             )
+                            StatRow(*stats.toTypedArray())
+                        }
+                        if (chargedHours.isNotEmpty()) {
+                            Spacer(Modifier.height(8.dp))
+                            ChargingNote()
                         }
                     }
                 }
@@ -372,12 +381,16 @@ fun TodayScreen(
                         var picked by remember(hr24) { mutableStateOf<Int?>(null) }
                         TrendChart(
                             hr24, since, System.currentTimeMillis() / 1000, Modifier.fillMaxWidth().height(120.dp),
-                            selected = picked, onSelect = { picked = it },
+                            selected = picked, onSelect = { picked = it }, charging = state.charging,
                         )
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text("24 h ago", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text("Tap a point for the reading", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                             Text("Now", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        if (Charging.secondsWithin(state.charging, since, System.currentTimeMillis() / 1000) > 0) {
+                            Spacer(Modifier.height(8.dp))
+                            ChargingNote()
                         }
                         picked?.let { i -> hr24Items.getOrNull(i) }?.let { item ->
                             Spacer(Modifier.height(8.dp))

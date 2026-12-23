@@ -3,6 +3,12 @@
 Each release goes up by 0.01 (1.11, 1.12, …). The version is shown at the top of README.md
 and at the bottom of "What Systidal does and doesn't do" in Devices.
 
+## 1.28 (Dec 23, 2026)
+
+- Shows when the band was charging: the hours are blue with a charging symbol on the steps chart,
+  and charging time is shaded on the 24-hour heart rate and estimate charts
+- Activity today shows how long the band charged
+
 ## 1.27 (Dec 23, 2026)
 
 - New app ID, com.systidal, ready for publishing

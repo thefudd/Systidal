@@ -22,6 +22,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -32,6 +34,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.StrokeJoin
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
@@ -39,6 +42,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.pulseline.core.SignalQuality
+import com.pulseline.ui.theme.ChargingColor
 import com.pulseline.ui.theme.QualityColors
 
 @Composable
@@ -202,7 +206,8 @@ fun WaveformChart(
 /**
  * A line chart of values over time, with an optional second series at the same times.
  * With [onSelect], tapping near a point selects it (by its index in [points]); tapping away
- * clears the selection. The selected point is marked with a line and a ring.
+ * clears the selection. The selected point is marked with a line and a ring. Time in [charging]
+ * (start..end seconds) is shaded blue with a charging symbol.
  */
 @Composable
 fun TrendChart(
@@ -217,8 +222,10 @@ fun TrendChart(
     secondColor: Color = MaterialTheme.colorScheme.tertiary,
     selected: Int? = null,
     onSelect: ((Int?) -> Unit)? = null,
+    charging: List<LongRange> = emptyList(),
 ) {
     val grid = MaterialTheme.colorScheme.outlineVariant
+    val bolt = androidx.compose.ui.graphics.vector.rememberVectorPainter(Icons.Rounded.Bolt)
     val ring = MaterialTheme.colorScheme.surfaceContainerLow
     val marker = MaterialTheme.colorScheme.onSurfaceVariant
     val all = points.map { it.second } + second.map { it.second }
@@ -242,6 +249,15 @@ fun TrendChart(
         }
         fun px(t: Long) = (t - xStart) / span * w
         fun py(v: Float) = h - ((v.coerceIn(lo, hi) - lo) / (hi - lo).coerceAtLeast(0.001f)) * h
+        for (c in charging) {
+            val x0 = px(maxOf(c.first, xStart)); val x1 = px(minOf(c.last, xEnd))
+            if (x1 <= x0) continue
+            // Short charges still get a visible strip.
+            val minW = 4.dp.toPx(); val mid = (x0 + x1) / 2; val half = maxOf(x1 - x0, minW) / 2
+            drawRect(ChargingColor.copy(alpha = 0.18f), topLeft = Offset(mid - half, 0f), size = androidx.compose.ui.geometry.Size(half * 2, h))
+            val s = 14.dp.toPx()
+            drawBolt(bolt, Offset(mid, s / 2 + 2.dp.toPx()), s)
+        }
         val sel = selected?.takeIf { it in points.indices }
         if (sel != null) {
             val x = px(points[sel].first)
@@ -262,6 +278,25 @@ fun TrendChart(
                 drawCircle(ring, radius = 3.5.dp.toPx(), center = center)
             }
         }
+    }
+}
+
+/** Explains the blue marks on a chart. */
+@Composable
+fun ChargingNote() {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Icon(Icons.Rounded.Bolt, contentDescription = null, tint = ChargingColor, modifier = Modifier.size(16.dp))
+        Spacer(Modifier.width(4.dp))
+        Text("Blue: the band was charging, so it recorded nothing then.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+/** Draws the charging symbol centred on [center], [size] pixels square. */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawBolt(
+    bolt: androidx.compose.ui.graphics.painter.Painter, center: Offset, size: Float,
+) {
+    translate(center.x - size / 2, center.y - size / 2) {
+        with(bolt) { draw(androidx.compose.ui.geometry.Size(size, size), colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(ChargingColor)) }
     }
 }
 
@@ -300,10 +335,20 @@ fun SelectedPoint(title: String, detail: String, onClose: () -> Unit, action: (@
     }
 }
 
-/** Vertical bars, e.g. minutes moving per hour. */
+/**
+ * Vertical bars, e.g. minutes moving per hour. Bars whose index is in [charging] get a blue track
+ * and a charging symbol, for time the band spent on its charger.
+ */
 @Composable
-fun BarChart(values: List<Float>, maxValue: Float, modifier: Modifier = Modifier, color: Color = MaterialTheme.colorScheme.primary) {
+fun BarChart(
+    values: List<Float>,
+    maxValue: Float,
+    modifier: Modifier = Modifier,
+    color: Color = MaterialTheme.colorScheme.primary,
+    charging: Set<Int> = emptySet(),
+) {
     val track = MaterialTheme.colorScheme.surfaceContainerHighest
+    val bolt = androidx.compose.ui.graphics.vector.rememberVectorPainter(Icons.Rounded.Bolt)
     Canvas(modifier) {
         if (values.isEmpty()) return@Canvas
         val slot = size.width / values.size
@@ -311,7 +356,9 @@ fun BarChart(values: List<Float>, maxValue: Float, modifier: Modifier = Modifier
         val r = androidx.compose.ui.geometry.CornerRadius(barW / 2, barW / 2)
         values.forEachIndexed { i, v ->
             val x = i * slot + (slot - barW) / 2
-            drawRoundRect(track, topLeft = Offset(x, 0f), size = androidx.compose.ui.geometry.Size(barW, size.height), cornerRadius = r)
+            val charged = i in charging
+            drawRoundRect(if (charged) ChargingColor.copy(alpha = 0.3f) else track, topLeft = Offset(x, 0f), size = androidx.compose.ui.geometry.Size(barW, size.height), cornerRadius = r)
+            if (charged) drawBolt(bolt, Offset(x + barW / 2, minOf(slot, 14.dp.toPx()) / 2 + 2.dp.toPx()), minOf(slot, 14.dp.toPx()))
             val bh = (v / maxValue.coerceAtLeast(0.001f)).coerceIn(0f, 1f) * size.height
             if (bh > 0f) drawRoundRect(color, topLeft = Offset(x, size.height - bh), size = androidx.compose.ui.geometry.Size(barW, bh), cornerRadius = r)
         }

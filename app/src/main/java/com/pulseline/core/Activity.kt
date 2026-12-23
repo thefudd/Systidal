@@ -25,7 +25,7 @@ data class ActivityEntry(
     /**
      * Type 0x80 is a 10-minute summary whose 6 values always add up to 600 seconds. The entry's
      * time is the end of its 10 minutes. From the captures:
-     *  - value 1: time not worn (600 while charging),
+     *  - value 1: time not worn (time on the charger isn't counted at all; see [Charging]),
      *  - value 2: time asleep, as detected by the band (only ever non-zero at night),
      *  - values 3 to 5: time moving at increasing intensity,
      *  - value 6: time awake and still.
@@ -59,6 +59,40 @@ data class ActivityEntry(
         const val TYPE_SUMMARY = 0x80
         const val TYPE_STEPS = 0x81
     }
+}
+
+/**
+ * When the band was on its charger. The band writes event 0x40 when it goes on the charger and
+ * 0x41 when it comes off (confirmed against a top-up). In between it records nothing, so the
+ * 10-minute summaries for that time come up short instead of counting it as not worn.
+ */
+object Charging {
+    const val TYPE_START = 0x40
+    const val TYPE_END = 0x41
+
+    /** A charge with no end yet (still on the charger at the last sync) is shown until now, but no longer than this. */
+    const val MAX_OPEN_SEC = 12 * 3600L
+
+    /** Charging periods as start..end times in seconds, oldest first. */
+    fun periods(entries: List<ActivityEntry>, nowSec: Long): List<LongRange> {
+        val out = mutableListOf<LongRange>()
+        var start: Long? = null
+        for (e in entries.filter { it.type == TYPE_START || it.type == TYPE_END }.sortedBy { it.timeSec }) {
+            if (e.type == TYPE_START) {
+                if (start == null) start = e.timeSec
+            } else {
+                // An end with no start means the charge began before the stored log; it is skipped.
+                start?.let { if (e.timeSec > it) out += it..e.timeSec }
+                start = null
+            }
+        }
+        start?.let { s -> minOf(nowSec, s + MAX_OPEN_SEC).takeIf { it > s }?.let { out += s..it } }
+        return out
+    }
+
+    /** Seconds of charging between [from] and [to]. */
+    fun secondsWithin(periods: List<LongRange>, from: Long, to: Long): Long =
+        periods.sumOf { (minOf(it.last, to) - maxOf(it.first, from)).coerceAtLeast(0L) }
 }
 
 object ActivityParser {

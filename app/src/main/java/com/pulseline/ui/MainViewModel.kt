@@ -66,6 +66,8 @@ data class UiState(
     val recordings: List<RecordingItem> = emptyList(),
     val pairs: List<PairItem> = emptyList(),
     val activity: List<ActivityEntry> = emptyList(),
+    /** When the band was on its charger, from [activity]. */
+    val charging: List<LongRange> = emptyList(),
     val model: ModelReport? = null,
     val lastSync: Long = 0L,
     val lastSyncNew: Int = -1,
@@ -485,7 +487,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         _ui.update {
             it.copy(
                 loaded = true, recordings = snap.recordings, pairs = snap.pairs, model = snap.model,
-                activity = snap.activity, bpHistory = snap.bpHistory, sleep = snap.sleep, nights = snap.nights,
+                activity = snap.activity, charging = com.pulseline.core.Charging.periods(snap.activity, nowSec()), bpHistory = snap.bpHistory, sleep = snap.sleep, nights = snap.nights,
                 lastSync = store.lastSyncSec, lastSyncNew = store.lastSyncNewRecordings, lastBackup = store.lastBackupSec,
             )
         }

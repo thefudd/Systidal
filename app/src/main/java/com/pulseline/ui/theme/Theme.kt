@@ -87,6 +87,9 @@ object QualityColors {
     val poor = Color(0xFFB3261E)
 }
 
+/** Marks time the band spent on its charger in charts. */
+val ChargingColor = Color(0xFF3B82F6)
+
 val Mono = TextStyle(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace, fontSize = 12.sp, lineHeight = 16.sp)
 
 @Composable

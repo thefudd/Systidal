@@ -212,9 +212,14 @@ fun InsightsScreen(vm: MainViewModel, state: UiState) {
                         second = est.map { it.record.endTimeSec to it.estimate!!.second.toFloat() },
                         xStart = since, xEnd = System.currentTimeMillis() / 1000,
                         modifier = Modifier.fillMaxWidth().height(140.dp),
+                        charging = state.charging,
                     )
                     Spacer(Modifier.height(6.dp))
                     Text("Upper line systolic, lower line diastolic. Not a medical measurement.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    if (com.pulseline.core.Charging.secondsWithin(state.charging, since, System.currentTimeMillis() / 1000) > 0) {
+                        Spacer(Modifier.height(6.dp))
+                        ChargingNote()
+                    }
                 }
             }
         }

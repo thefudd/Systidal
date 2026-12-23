@@ -1,6 +1,6 @@
 # Systidal
 
-**Version 1.27** · see [CHANGELOG.md](CHANGELOG.md) for what changed in each release.
+**Version 1.28** · see [CHANGELOG.md](CHANGELOG.md) for what changed in each release.
 Until version 1.26 the app was called Pulseline.
 
 An Android app for the Hilo (Aktiia) band and cuff. It downloads the band's 30-second pulse
@@ -110,7 +110,8 @@ standard deviations), or when the result would be more than 15 mmHg outside your
 
 - Activity values (time not worn, asleep, moving, still) are inferred from the data's patterns.
   Steps are confirmed: they come from the first value of each 10-minute `0x81` entry, and daily
-  totals match Hilo's.
+  totals match Hilo's. Charging is confirmed too: the band logs event `0x40` when it goes on the
+  charger and `0x41` when it comes off, and records nothing in between.
 - Band status codes 04 and 05 during a recording probably mean movement or poor contact.
 - Signal-check recordings stay on the band until Hilo next syncs. It is not known how Hilo treats
   them.
