@@ -3,6 +3,11 @@
 Each release goes up by 0.01 (1.11, 1.12, …). The version is shown at the top of README.md
 and at the bottom of "What Systidal does and doesn't do" in Devices.
 
+## 1.27 (Dec 23, 2026)
+
+- New app ID, com.systidal, ready for publishing
+- Release builds are signed only with your own release key; without one they come out unsigned
+
 ## 1.26 (Dec 23, 2026)
 
 - Pulseline is now called Systidal. It updates in place: everything on your phone is kept

@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
     id("org.jetbrains.kotlin.plugin.compose")
@@ -10,12 +12,14 @@ android {
     }
 
     defaultConfig {
-        applicationId = "com.pulseline"
+        // The app's identity on phones and app stores. It was com.pulseline until 1.27; changing it
+        // makes a separate app, so never change it again once published.
+        applicationId = "com.systidal"
         minSdk = 31
         targetSdk = 35
         // Each release goes up by 0.01 (1.11, 1.12, …), and versionCode by 1 so Android installs it as an update.
-        versionCode = 126
-        versionName = "1.26"
+        versionCode = 127
+        versionName = "1.27"
     }
 
     // If keystore/debug.keystore exists in the project, every computer signs the app with it, so
@@ -23,6 +27,10 @@ android {
     // Copy your existing key there once (see keystore/README.txt). Without it, Android Studio
     // uses this computer's own debug key, as before.
     val sharedKeystore = rootProject.file("keystore/debug.keystore")
+    // The release key for published builds, described by keystore/release.properties (storeFile,
+    // storePassword, keyAlias, keyPassword). Git ignores both. Without it, release builds come out
+    // unsigned, so a debug-signed build can never be published by mistake.
+    val releaseProps = rootProject.file("keystore/release.properties")
     signingConfigs {
         if (sharedKeystore.exists()) {
             create("shared") {
@@ -30,6 +38,15 @@ android {
                 storePassword = "android"
                 keyAlias = "androiddebugkey"
                 keyPassword = "android"
+            }
+        }
+        if (releaseProps.exists()) {
+            val p = Properties().apply { releaseProps.inputStream().use { load(it) } }
+            create("release") {
+                storeFile = rootProject.file("keystore/" + p.getProperty("storeFile"))
+                storePassword = p.getProperty("storePassword")
+                keyAlias = p.getProperty("keyAlias")
+                keyPassword = p.getProperty("keyPassword")
             }
         }
     }
@@ -40,7 +57,7 @@ android {
         }
         release {
             isMinifyEnabled = false
-            signingConfig = signingConfigs.findByName("shared") ?: signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.findByName("release")
         }
     }
     compileOptions {

@@ -1,6 +1,6 @@
 # Systidal
 
-**Version 1.26** · see [CHANGELOG.md](CHANGELOG.md) for what changed in each release.
+**Version 1.27** · see [CHANGELOG.md](CHANGELOG.md) for what changed in each release.
 Until version 1.26 the app was called Pulseline.
 
 An Android app for the Hilo (Aktiia) band and cuff. It downloads the band's 30-second pulse
@@ -20,6 +20,11 @@ Systidal is not affiliated with Hilo or Aktiia and is not a medical device.
 From a terminal instead: `./gradlew installDebug` (Windows: `gradlew.bat installDebug`).
 
 Requires Android 12 or newer.
+
+## Publishing
+
+Published builds must be signed with your own release key, not the debug key. See
+`keystore/README.txt`. Without the release key, release builds come out unsigned.
 
 ## First run
 
