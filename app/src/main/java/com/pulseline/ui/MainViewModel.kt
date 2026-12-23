@@ -100,6 +100,17 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
     val meds get() = engine.medications
 
     fun saveMedication(m: com.pulseline.core.Medication) = viewModelScope.launch(Dispatchers.IO) { meds.save(m) }
+
+    /** The Today screen's cards in the chosen order. */
+    private val _cardOrder = MutableStateFlow(TodayCards.resolve(store.todayCardOrder))
+    val cardOrder: StateFlow<List<String>> = _cardOrder
+    fun setCardOrder(order: List<String>) {
+        _cardOrder.value = order
+        store.todayCardOrder = order
+    }
+
+    fun saveSleepEdit(e: com.pulseline.core.SleepEdit) = viewModelScope.launch(Dispatchers.IO) { store.setSleepEdit(e); engine.dataChanged() }
+    fun clearSleepEdit(date: java.time.LocalDate) = viewModelScope.launch(Dispatchers.IO) { store.clearSleepEdit(date); engine.dataChanged() }
     fun deleteMedication(id: String) = viewModelScope.launch(Dispatchers.IO) { meds.delete(id) }
     fun logDose(m: com.pulseline.core.Medication, due: java.time.LocalDateTime?, status: com.pulseline.core.DoseStatus) =
         viewModelScope.launch(Dispatchers.IO) { meds.log(m, due, status) }

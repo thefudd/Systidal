@@ -142,6 +142,23 @@ object Schedule {
             .toList()
     }
 
+    /** Minutes between reminders for a dose that hasn't been marked taken or skipped. */
+    const val FOLLOW_UP_MIN = 60L
+    /** Reminders for a dose stop this many hours after it was due. */
+    const val FOLLOW_UP_HOURS = 12L
+
+    /**
+     * When to remind again about the dose due at [due] if it still isn't marked by then: an hour
+     * after [now]. Null once that would be at or after the medication's next dose (its own reminder
+     * takes over) or more than [FOLLOW_UP_HOURS] after [due].
+     */
+    fun followUp(med: Medication, due: LocalDateTime, now: LocalDateTime): LocalDateTime? {
+        val at = now.plusMinutes(FOLLOW_UP_MIN)
+        if (at.isAfter(due.plusHours(FOLLOW_UP_HOURS))) return null
+        val next = next(med, due)
+        return if (next != null && !at.isBefore(next)) null else at
+    }
+
     /** Whether [a] and [b] remind at the same times, whatever else about them changed. */
     fun sameReminders(a: Medication, b: Medication): Boolean =
         a == b.copy(name = a.name, type = a.type, dose = a.dose, notes = a.notes)

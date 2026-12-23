@@ -3,6 +3,18 @@
 Each release goes up by 0.01 (1.11, 1.12, …). The version is shown at the top of README.md
 and at the bottom of "What Pulseline does and doesn't do" in Devices.
 
+## 1.24 (Dec 23, 2026)
+
+- Medication reminders come back every hour until you mark the dose taken or skipped. They stop when the
+  next dose is due, or 12 hours after the missed one
+
+## 1.23 (Dec 23, 2026)
+
+- Press and hold a card on Today to put the cards in any order
+- Sleep: see every night under All nights, and correct a night's bedtime and wake time when the band got
+  them wrong. Time asleep, resting heart rate and HRV then use your times
+- Sleep corrections are saved in backups and restored with them
+
 ## 1.22 (Dec 21, 2026)
 
 - Heart rate fix: the smaller second wave in each pulse is no longer counted as a heartbeat. At slower heart

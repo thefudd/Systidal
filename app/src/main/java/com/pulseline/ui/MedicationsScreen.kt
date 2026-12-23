@@ -574,7 +574,7 @@ private fun Stepper(label: String, value: String, onMinus: () -> Unit, onPlus: (
 }
 
 @Composable
-private fun TimeDialog(initial: Int, is24: Boolean, onDismiss: () -> Unit, onPick: (Int) -> Unit) {
+internal fun TimeDialog(initial: Int, is24: Boolean, onDismiss: () -> Unit, onPick: (Int) -> Unit) {
     val state = rememberTimePickerState(initialHour = initial / 60, initialMinute = initial % 60, is24Hour = is24)
     AlertDialog(
         onDismissRequest = onDismiss,

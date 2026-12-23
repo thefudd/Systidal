@@ -124,6 +124,10 @@ fun PulselineApp(vm: MainViewModel = viewModel(), openRequest: String? = null, o
     var showDevices by rememberSaveable { mutableStateOf(false) }
     var openRecording by rememberSaveable { mutableStateOf<String?>(null) }
     var showMeds by rememberSaveable { mutableStateOf(false) }
+    var showSleep by rememberSaveable { mutableStateOf(false) }
+    // The night (its date) whose times are being corrected, if any.
+    var editSleep by rememberSaveable { mutableStateOf<String?>(null) }
+    val cardOrder by vm.cardOrder.collectAsStateWithLifecycle()
     // Which medication is being edited: null for none, "" for a new one, otherwise its id.
     var editMed by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(openRequest) {
@@ -148,11 +152,12 @@ fun PulselineApp(vm: MainViewModel = viewModel(), openRequest: String? = null, o
         onDispose { view.keepScreenOn = false }
     }
 
-    val inner = showDevices || openRecording != null || showMeds || editMed != null
+    val inner = showDevices || openRecording != null || showMeds || editMed != null || showSleep
     fun back() {
         when {
             editMed != null -> editMed = null
             openRecording != null -> openRecording = null
+            showSleep -> { showSleep = false; editSleep = null }
             showMeds -> showMeds = false
             else -> showDevices = false
         }
@@ -166,6 +171,7 @@ fun PulselineApp(vm: MainViewModel = viewModel(), openRequest: String? = null, o
     val title = when {
         editMed != null -> if (editMed == "") "Add medication" else "Edit medication"
         showMeds -> "Medications"
+        showSleep -> "Sleep"
         showDevices -> "Devices"
         recording != null -> "Recording"
         else -> if (tab == Tab.TODAY) "Pulseline" else tab.label
@@ -243,6 +249,13 @@ fun PulselineApp(vm: MainViewModel = viewModel(), openRequest: String? = null, o
                     when {
                         editMed != null -> MedicationEditor(vm, editMed?.ifEmpty { null }, onDone = { editMed = null; showMeds = true })
                         showMeds -> MedicationsScreen(vm, onEdit = { editMed = it ?: "" })
+                        showSleep -> SleepScreen(
+                            state,
+                            editing = editSleep?.let { java.time.LocalDate.parse(it) },
+                            onEdit = { editSleep = it?.toString() },
+                            onSave = vm::saveSleepEdit,
+                            onReset = vm::clearSleepEdit,
+                        )
                         showDevices -> DevicesScreen(vm, state)
                         recording != null -> RecordingDetail(recording, state)
                         else -> when (tab) {
@@ -252,6 +265,10 @@ fun PulselineApp(vm: MainViewModel = viewModel(), openRequest: String? = null, o
                                 onOpen = { openRecording = it },
                                 onCalibrate = { tab = Tab.CALIBRATE },
                                 onDevices = { showDevices = true },
+                                order = cardOrder,
+                                onOrder = vm::setCardOrder,
+                                onSleep = { showSleep = true },
+                                onEditSleep = { editSleep = it.toString(); showSleep = true },
                                 medications = { TodayMedsCard(vm, onManage = { showMeds = true }, onAdd = { editMed = "" }) },
                             )
                             Tab.RECORDINGS -> RecordingsScreen(state) { openRecording = it }

@@ -25,7 +25,8 @@ import java.time.format.FormatStyle
 
 /**
  * Medication reminders. Each medication has one alarm set for its next dose; when it goes off
- * the notification is shown and the alarm is set for the dose after. Alarms are exact when the
+ * the notification is shown and the alarm is set for the dose after. Until the dose is marked
+ * taken or skipped it is shown again every hour ([followUp]). Alarms are exact when the
  * phone allows it ("Alarms & reminders" permission), otherwise within 10 minutes. A dose whose
  * alarm never went off, usually because the phone was off, is reported as missed.
  */
@@ -85,8 +86,19 @@ object MedReminders {
         }
     }
 
-    fun snooze(context: Context, store: Store, medId: String, due: LocalDateTime) {
-        val at = LocalDateTime.now().plusMinutes(SNOOZE_MIN)
+    fun snooze(context: Context, store: Store, medId: String, due: LocalDateTime) =
+        remindAgain(context, store, medId, due, LocalDateTime.now().plusMinutes(SNOOZE_MIN))
+
+    /**
+     * After a reminder is shown, reminds again every hour until the dose is marked taken or
+     * skipped, the next dose is due, or 12 hours have passed ([Schedule.followUp]). Uses the
+     * snooze slot, so it survives a restart and the Snooze button replaces it.
+     */
+    fun followUp(context: Context, store: Store, med: Medication, due: LocalDateTime, now: LocalDateTime = LocalDateTime.now()) {
+        Schedule.followUp(med, due, now)?.let { remindAgain(context, store, med.id, due, it) }
+    }
+
+    private fun remindAgain(context: Context, store: Store, medId: String, due: LocalDateTime, at: LocalDateTime) {
         store.setMedSnooze(medId, epoch(due), epoch(at))
         setAlarm(context, medId, due, at, true)
     }
@@ -176,7 +188,9 @@ object MedReminders {
     fun show(context: Context, med: Medication, due: LocalDateTime, snoozed: Boolean) = post(
         context, med, tag = null,
         title = if (snoozed) "Reminder: ${med.name}" else "Time for ${med.name}",
-        text = listOf(med.dose, "due ${dueText(due)}", med.notes).filter { it.isNotBlank() }.joinToString(" · "),
+        text = listOf(med.dose, "due ${dueText(due)}", med.notes).filter { it.isNotBlank() }.joinToString(" · ") +
+            if (LocalDateTime.now().isBefore(due.plusMinutes(Schedule.FOLLOW_UP_MIN))) ""
+            else ". Not marked yet. If you're not sure about taking it late, follow its leaflet or ask your pharmacist.",
         "Taken" to action(context, ACTION_TAKEN, med, due, 2),
         "Snooze $SNOOZE_MIN min" to action(context, ACTION_SNOOZE, med, due, 3),
         "Skip" to action(context, ACTION_SKIP, med, due, 4),
@@ -238,7 +252,10 @@ class MedAlarmReceiver : BroadcastReceiver() {
             MedReminders.ACTION_FIRE -> {
                 val snoozed = intent.getBooleanExtra(MedReminders.EXTRA_SNOOZED, false)
                 if (snoozed) Engine.get(context).store.clearMedSnooze(med.id)
-                if (med.remind && meds.state.value.entryFor(med.id, due) == null) MedReminders.show(context, med, due, snoozed)
+                if (med.remind && meds.state.value.entryFor(med.id, due) == null) {
+                    MedReminders.show(context, med, due, snoozed)
+                    MedReminders.followUp(context, Engine.get(context).store, med, due)
+                }
                 // Remember this dose was reminded about, then set the alarm for the one after it.
                 if (!snoozed) {
                     val store = Engine.get(context).store

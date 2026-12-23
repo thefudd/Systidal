@@ -55,6 +55,19 @@ class MedicationsTest {
         assertTrue(Schedule.dueBetween(daily.copy(frequency = Frequency.AS_NEEDED), at(2026, 12, 20, 0), at(2026, 12, 22, 0)).isEmpty())
     }
 
+    @Test fun `an unmarked dose is reminded about every hour until the next dose or 12 hours`() {
+        val due = at(2026, 12, 20, 8) // next dose 20:00
+        assertEquals(at(2026, 12, 20, 9), Schedule.followUp(daily, due, due))
+        assertEquals(LocalDateTime.of(2026, 12, 20, 10, 10), Schedule.followUp(daily, due, LocalDateTime.of(2026, 12, 20, 9, 10))) // after a snooze
+        assertEquals(at(2026, 12, 20, 19), Schedule.followUp(daily, due, at(2026, 12, 20, 18)))
+        assertNull(Schedule.followUp(daily, due, at(2026, 12, 20, 19))) // 20:00 is the next dose
+        val once = daily.copy(times = listOf(8 * 60)) // next dose 8:00 tomorrow
+        assertEquals(at(2026, 12, 20, 20), Schedule.followUp(once, due, at(2026, 12, 20, 19)))
+        assertNull(Schedule.followUp(once, due, LocalDateTime.of(2026, 12, 20, 19, 1))) // over 12 hours late
+        val weekly = daily.copy(frequency = Frequency.WEEKLY, weekdays = setOf(7), times = listOf(8 * 60))
+        assertNull(Schedule.followUp(weekly, due, at(2026, 12, 20, 20)))
+    }
+
     @Test fun `only schedule changes count as new reminders`() {
         assertTrue(Schedule.sameReminders(daily, daily.copy(name = "Y", dose = "10 mg", notes = "with food")))
         assertFalse(Schedule.sameReminders(daily, daily.copy(times = listOf(7 * 60))))

@@ -394,6 +394,7 @@ class Engine private constructor(private val context: Context) {
         val analysed = indexed()
         val pairs = withContext(Dispatchers.IO) { store.loadPairs() }
         val activity = withContext(Dispatchers.IO) { store.loadActivity().sortedBy { it.timeSec } }
+        val sleepEdits = withContext(Dispatchers.IO) { store.loadSleepEdits() }
         val bpHistory = withContext(Dispatchers.IO) {
             store.loadCuffReadings().filter { it.reading?.isPlausible == true }.sortedByDescending { it.timeSec }
         }
@@ -408,7 +409,7 @@ class Engine private constructor(private val context: Context) {
             }.sortedByDescending { it.record.endTimeSec }
 
             val zone = ZoneId.systemDefault()
-            val sleep = Vitals.sleepNights(activity, zone)
+            val sleep = Vitals.applyEdits(Vitals.sleepNights(activity, zone), sleepEdits, activity)
             val points = recItems.map {
                 RecordingPoint(it.record.endTimeSec, it.analysis.heartRate, it.analysis.rmssdMs, it.analysis.quality == SignalQuality.GOOD)
             }

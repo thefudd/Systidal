@@ -22,7 +22,8 @@ class RawLogAndCrashLogTest {
 
     @Test fun rawLogKeepsFourteenDays() {
         val dir = tempDir()
-        val today = LocalDate.of(2026, 12, 21)
+        // Today's real date: a new RawLog already prunes against it, so a fixed date would fail as time passes.
+        val today = LocalDate.now()
         for (back in 0..20L) File(dir, "raw-${today.minusDays(back)}.csv").writeText("x\n")
         val log = RawLog(dir)
         log.flush()

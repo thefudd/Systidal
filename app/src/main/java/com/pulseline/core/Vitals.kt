@@ -11,10 +11,17 @@ data class SleepNight(
     val startSec: Long,
     val endSec: Long,
     val asleepSec: Int,
+    /** True when the user corrected the times; [bandStartSec] and [bandEndSec] are then the band's own, if it found the night. */
+    val edited: Boolean = false,
+    val bandStartSec: Long? = null,
+    val bandEndSec: Long? = null,
 ) {
     val inBedSec: Long get() = endSec - startSec
     val awakeSec: Long get() = maxOf(0L, inBedSec - asleepSec)
 }
+
+/** The user's own bedtime and wake time for the night ending on [date], replacing the band's. */
+data class SleepEdit(val date: LocalDate, val startSec: Long, val endSec: Long)
 
 /** Resting heart rate and HRV for one night, from clean recordings taken while asleep. */
 data class NightVitals(
@@ -58,6 +65,36 @@ object Vitals {
         close()
         // If two periods end on the same date, keep the longer one as that night.
         return nights.groupBy { it.date }.values.map { n -> n.maxByOrNull { it.asleepSec }!! }.sortedBy { it.date }
+    }
+
+    /**
+     * Time asleep between [startSec] and [endSec]: all of it, except the parts of the band's
+     * 10-minute summaries where it saw you awake (still or moving) while wearing it. Stretches with
+     * no summary, or with the band off, count as asleep.
+     */
+    fun asleepWithin(entries: List<ActivityEntry>, startSec: Long, endSec: Long): Int {
+        if (endSec <= startSec) return 0
+        val windows = entries.mapNotNull { e -> e.summary?.let { e.timeSec to it } }.distinctBy { it.first }
+        var awake = 0.0
+        for ((end, s) in windows) {
+            val overlap = minOf(end, endSec) - maxOf(end - 600, startSec)
+            if (overlap > 0) awake += overlap / 600.0 * (s.movingSec + s.stillSec)
+        }
+        return ((endSec - startSec) - awake).toInt().coerceAtLeast(0)
+    }
+
+    /** The band's nights with the user's corrections in place. A correction can also add a night the band missed. */
+    fun applyEdits(nights: List<SleepNight>, edits: List<SleepEdit>, entries: List<ActivityEntry>): List<SleepNight> {
+        if (edits.isEmpty()) return nights
+        val byDate = nights.associateBy { it.date }.toMutableMap()
+        for (e in edits) {
+            val band = byDate[e.date]
+            byDate[e.date] = SleepNight(
+                e.date, e.startSec, e.endSec, asleepWithin(entries, e.startSec, e.endSec),
+                edited = true, bandStartSec = band?.startSec, bandEndSec = band?.endSec,
+            )
+        }
+        return byDate.values.sortedBy { it.date }
     }
 
     /**

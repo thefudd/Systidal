@@ -12,6 +12,7 @@ import com.pulseline.core.Medication
 import com.pulseline.core.PulseAnalysis
 import com.pulseline.core.RecordIndex
 import com.pulseline.core.RecordInfo
+import com.pulseline.core.SleepEdit
 import java.time.LocalDate
 import java.time.LocalDateTime
 import com.pulseline.core.WaveformRecord
@@ -57,6 +58,7 @@ class Store(
     private val cuffFile = File(root, "cuff_readings.json")
     private val medsFile = File(root, "medications.json")
     private val doseLogFile = File(root, "dose_log.json")
+    private val sleepEditsFile = File(root, "sleep_edits.json")
     val rawLog = RawLog(File(root, "raw"))
 
     var bandAddress: String?
@@ -115,6 +117,11 @@ class Store(
     var lastSyncNewRecordings: Int
         get() = prefs.getInt("lastSyncNew", -1)
         set(v) = prefs.edit { putInt("lastSyncNew", v) }
+
+    /** The order of the Today screen's cards, by key. Empty means the default order. */
+    var todayCardOrder: List<String>
+        get() = (prefs.getString("todayOrder", "") ?: "").split(',').filter { it.isNotBlank() }
+        set(v) = prefs.edit { putString("todayOrder", v.joinToString(",")) }
 
     // ---------- recordings ----------
 
@@ -181,7 +188,7 @@ class Store(
 
     /** The files a backup needs so it can be restored, apart from the recordings. */
     fun backupFiles(): List<File> =
-        listOf(pairsFile, cuffFile, medsFile, doseLogFile, activityFile, indexFile).filter { it.exists() }
+        listOf(pairsFile, cuffFile, medsFile, doseLogFile, activityFile, indexFile, sleepEditsFile).filter { it.exists() }
 
     /** Recordings to back up: all of them, or only those paired with a cuff reading, which the model needs. */
     fun backupRecords(all: Boolean): Sequence<File> {
@@ -192,7 +199,7 @@ class Store(
 
     /** True when there is nothing worth backing up. */
     fun isEmpty(): Boolean = recordIds().isEmpty() && !archiveFile.exists() &&
-        listOf(pairsFile, cuffFile, medsFile, doseLogFile, activityFile).none { it.exists() }
+        listOf(pairsFile, cuffFile, medsFile, doseLogFile, activityFile, sleepEditsFile).none { it.exists() }
 
     /** A backup's contents, decoded in full before anything on the phone is touched. */
     class BackupContents(
@@ -202,11 +209,13 @@ class Store(
         val doses: List<DoseLog>,
         val activity: List<ActivityEntry>,
         val measurements: List<Pair<RecordInfo, PulseAnalysis>>,
+        val sleepEdits: List<SleepEdit> = emptyList(),
     )
 
     /** How many of each were added by [restore]. */
     class Restored(
         val pairs: Int, val cuffReadings: Int, val medicationIds: List<String>, val doses: Int, val activity: Int, val measurements: Int,
+        val sleepEdits: Int = 0,
     )
 
     fun readBackup(files: Map<String, ByteArray>): BackupContents {
@@ -219,6 +228,7 @@ class Store(
                 list(pairsFile, ::parsePair), list(cuffFile, ::parseCuff), list(medsFile, ::parseMedication),
                 list(doseLogFile, ::parseDose), list(activityFile, ::parseActivity),
                 files[indexFile.name]?.let { RecordIndex.decode(String(it), allowOlder = true) }.orEmpty(),
+                list(sleepEditsFile, ::parseSleepEdit),
             )
         } catch (e: Exception) {
             throw IOException("this backup is damaged.", e)
@@ -261,7 +271,11 @@ class Store(
         val newMeasurements = missing(archive, b.measurements) { it.first.id }.filter { it.first.id !in stored }
         if (newMeasurements.isNotEmpty()) writeAtomically(archiveFile, RecordIndex.encode(archive + newMeasurements).toByteArray())
 
-        return Restored(newPairs.size, newCuff.size, newMeds.map { it.id }, newDoses.size, newActivity, newMeasurements.size)
+        val edits = loadSleepEdits()
+        val newEdits = missing(edits, b.sleepEdits) { it.date }
+        if (newEdits.isNotEmpty()) saveSleepEdits(edits + newEdits)
+
+        return Restored(newPairs.size, newCuff.size, newMeds.map { it.id }, newDoses.size, newActivity, newMeasurements.size, newEdits.size)
     }
 
     // ---------- crash reports ----------
@@ -459,6 +473,29 @@ class Store(
         writeAtomically(doseLogFile, arr.toString().toByteArray())
     }
 
+    // ---------- sleep corrections ----------
+
+    @Synchronized
+    fun loadSleepEdits(): List<SleepEdit> = loadList(sleepEditsFile, "sleep corrections", ::parseSleepEdit)
+
+    private fun parseSleepEdit(o: JSONObject) =
+        SleepEdit(LocalDate.parse(o.getString("night")), o.getLong("start"), o.getLong("end"))
+
+    @Synchronized
+    fun saveSleepEdits(edits: List<SleepEdit>) {
+        val arr = JSONArray()
+        for (e in edits.sortedBy { it.date }) arr.put(JSONObject().put("night", e.date.toString()).put("start", e.startSec).put("end", e.endSec))
+        writeAtomically(sleepEditsFile, arr.toString().toByteArray())
+    }
+
+    /** Saves [edit], replacing any earlier correction of the same night. */
+    @Synchronized
+    fun setSleepEdit(edit: SleepEdit) = saveSleepEdits(loadSleepEdits().filter { it.date != edit.date } + edit)
+
+    /** Goes back to the band's times for the night ending on [date]. */
+    @Synchronized
+    fun clearSleepEdit(date: LocalDate) = saveSleepEdits(loadSleepEdits().filter { it.date != date })
+
     // ---------- activity ----------
 
     /** Keeps the activity packets exactly as received, one file per download. Returns true once on disk. */
@@ -507,6 +544,7 @@ class Store(
         cuffFile.delete()
         medsFile.delete()
         doseLogFile.delete()
+        sleepEditsFile.delete()
         indexFile.delete()
         archiveFile.delete()
         crashFiles().forEach { it.delete() }

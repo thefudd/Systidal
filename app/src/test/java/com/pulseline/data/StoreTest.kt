@@ -124,6 +124,21 @@ class StoreTest {
         assertEquals(setOf(first.first.id, second.first.id), store.loadArchive().map { it.first.id }.toSet())
     }
 
+    @Test fun `sleep corrections replace earlier ones, can be undone, and restore only adds missing nights`() {
+        val d1 = java.time.LocalDate.of(2026, 6, 2); val d2 = d1.plusDays(1)
+        store.setSleepEdit(com.pulseline.core.SleepEdit(d1, 100, 200))
+        store.setSleepEdit(com.pulseline.core.SleepEdit(d1, 150, 250))
+        assertEquals(listOf(com.pulseline.core.SleepEdit(d1, 150, 250)), store.loadSleepEdits())
+
+        val backup = store.readBackup(store.backupFiles().associate { it.name to it.readBytes() })
+        store.clearSleepEdit(d1)
+        store.setSleepEdit(com.pulseline.core.SleepEdit(d2, 300, 400))
+        assertEquals(1, store.restore(backup).sleepEdits)
+        assertEquals(listOf(d1, d2), store.loadSleepEdits().map { it.date })
+        assertEquals(0, store.restore(backup).sleepEdits)
+        assertTrue(problems.isEmpty())
+    }
+
     @Test fun `a cuff reading is stored alone, then linked to its pair`() {
         val raw = byteArrayOf(80, 120, 93, 60, 0)
         store.appendCuffReading(Store.CuffLogEntry(5, raw, CuffReading.parse(raw), null))

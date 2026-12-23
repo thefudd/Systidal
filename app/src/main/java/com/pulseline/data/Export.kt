@@ -114,10 +114,10 @@ object Export {
                 for ((name, bytes) in store.loadDamaged()) w.write("$name,${bytes.size},${bytes.toHex("")}\n")
             }
             entry("sleep_and_overnight.csv") { w ->
-                w.write("night_ending,sleep_start_local,sleep_end_local,asleep_min,awake_min,resting_heart_rate_bpm,hrv_rmssd_ms,clean_recordings_asleep\n")
+                w.write("night_ending,sleep_start_local,sleep_end_local,asleep_min,awake_min,resting_heart_rate_bpm,hrv_rmssd_ms,clean_recordings_asleep,times_edited,band_start_local,band_end_local\n")
                 for (s in sleep) {
                     val v = nights.firstOrNull { it.date == s.date }
-                    w.write("${s.date},${t(s.startSec)},${t(s.endSec)},${s.asleepSec / 60},${s.awakeSec / 60},${n(v?.restingHeartRate, 1)},${n(v?.hrvMs, 1)},${v?.recordingsUsed ?: ""}\n")
+                    w.write("${s.date},${t(s.startSec)},${t(s.endSec)},${s.asleepSec / 60},${s.awakeSec / 60},${n(v?.restingHeartRate, 1)},${n(v?.hrvMs, 1)},${v?.recordingsUsed ?: ""},${if (s.edited) "yes" else "no"},${s.bandStartSec?.let { t(it) } ?: ""},${s.bandEndSec?.let { t(it) } ?: ""}\n")
                 }
             }
             entry("medications.csv") { w ->
@@ -177,7 +177,7 @@ damaged_recordings.csv  recordings that arrived incomplete, as raw bytes
 paired_readings.csv     cuff readings matched with a band recording
 cuff_readings.csv       every message the cuff sent, including errors and unpaired ones
 activity_10min.csv      decoded 10-minute summaries: steps, and seconds not worn, asleep, moving, still
-sleep_and_overnight.csv each night's sleep, resting heart rate and HRV
+sleep_and_overnight.csv each night's sleep, resting heart rate and HRV, and whether you corrected its times
 activity_raw.csv        every decoded activity entry
 activity_packets/       activity data exactly as received, one file per download
 raw_capture/            every byte exchanged with the band and cuff in the last 14 days, with

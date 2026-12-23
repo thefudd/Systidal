@@ -1,6 +1,6 @@
 # Pulseline
 
-**Version 1.22** · see [CHANGELOG.md](CHANGELOG.md) for what changed in each release.
+**Version 1.24** · see [CHANGELOG.md](CHANGELOG.md) for what changed in each release.
 
 An Android app for the Hilo (Aktiia) band and cuff. It downloads the band's 30-second pulse
 recordings, shows heart rate, signal quality and movement, takes paired band-and-cuff readings,
@@ -19,13 +19,6 @@ Pulseline is not affiliated with Hilo or Aktiia and is not a medical device.
 From a terminal instead: `./gradlew installDebug` (Windows: `gradlew.bat installDebug`).
 
 Requires Android 12 or newer.
-
-## Updating from another computer
-
-Android only updates an installed app if the new build is signed with the same key. The key isn't
-in this repository. To build from more than one computer, copy the same key to
-`keystore/debug.keystore` on each (git ignores it). Without it, the build uses that computer's own
-debug key.
 
 ## First run
 
@@ -129,11 +122,21 @@ standard deviations), or when the result would be more than 15 mmHg outside your
 
 All three can be turned off in Devices > In the background.
 
+## Arranging the Today screen
+
+Press and hold any card on Today to arrange them. Drag a card by its handle, or use the arrows,
+then tap **Done**. **Reset to default** puts them back in the original order.
+
 ## Sleep, resting heart rate and HRV
 
 - **Sleep** comes from the band's own detection: the second value of each 10-minute summary is
   seconds asleep, and is only ever non-zero at night. A night runs from the first to the last
   asleep minute, joining gaps of up to 90 minutes; at least an hour asleep counts as a night.
+- **Correcting a night**: if the band got your bedtime or wake time wrong, tap **Edit times** on the
+  Sleep card, or **All nights** and then any night. Time asleep is then everything between your
+  times, except stretches the band saw you awake while wearing it. Resting heart rate and HRV use
+  your times too. **Use the band's times** undoes it. Corrections are in backups and in
+  `sleep_and_overnight.csv`.
 - **Resting heart rate**: the average of the three lowest clean heart rates recorded while
   asleep.
 - **HRV**: the median RMSSD of clean recordings while asleep. Beats are timed at the midpoint of
@@ -152,7 +155,8 @@ dose and notes, and one of these schedules:
 - As needed: no reminders; log doses when you take them
 
 Reminders arrive as notifications with Taken, Snooze 10 min and Skip buttons, and today's
-doses can be marked on the Today screen. Reminders are on time if you allow "Alarms &
+doses can be marked on the Today screen. Until you mark a dose taken or skipped, the reminder
+comes back every hour; it stops when the next dose is due or 12 hours after this one was. Reminders are on time if you allow "Alarms &
 reminders" for Pulseline (the Medications screen offers a button); otherwise they can be up
 to 10 minutes late. They are set again after the phone restarts or the clock changes, including
 snoozed ones. If the phone was off when a dose was due, a "Missed reminder" notification appears once
