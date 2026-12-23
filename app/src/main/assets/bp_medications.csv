@@ -1,4 +1,4 @@
-# Pulseline blood pressure medication list. name,brands (semicolon separated),type,combination
+# Systidal blood pressure medication list. name,brands (semicolon separated),type,combination
 # Common US blood pressure medicines by generic name. Brand lists are common examples, not complete.
 # Not dosing information. Any medicine can also be typed in by hand.
 name,brands,type,combination

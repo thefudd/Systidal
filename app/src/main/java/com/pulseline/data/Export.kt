@@ -40,7 +40,7 @@ object Export {
     ): File {
         clearTemporary(context)
         val dir = exportsDir(context).apply { mkdirs() }
-        val name = "pulseline-" + DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmm")
+        val name = "systidal-" + DateTimeFormatter.ofPattern("yyyy-MM-dd-HHmm")
             .withZone(ZoneId.systemDefault()).format(Instant.now()) + ".zip"
         val file = File(dir, name)
         ZipOutputStream(file.outputStream().buffered()).use { zip ->
@@ -169,7 +169,7 @@ object Export {
         return file
     }
 
-    private const val README = """Pulseline export
+    private const val README = """Systidal export
 
 recordings.csv          one row per complete 30-second recording, with measurements
 waveforms.csv           the raw samples of every complete recording (100 per second)
@@ -187,7 +187,7 @@ crashes/                details of any app crashes (only if there were some)
 medications.csv         your medications and their reminder schedules
 medication_log.csv      every dose marked taken or skipped (due_at is when it was scheduled)
 model.txt               the blood pressure model test
-restore/                Pulseline's own files, used by Devices > Your data > Restore from a backup
+restore/                Systidal's own files, used by Devices > Your data > Restore from a backup
 unreadable/             only if a stored file couldn't be read: the original, unchanged
 
 Times are in the phone's time zone; time_unix is seconds since 1970 UTC.
@@ -209,7 +209,7 @@ Times are in the phone's time zone; time_unix is seconds since 1970 UTC.
     }
 
     /**
-     * Copies the export into the phone's Downloads/Pulseline folder, where it shows up in the
+     * Copies the export into the phone's Downloads/Systidal folder, where it shows up in the
      * Files app. No storage permission is needed on Android 10 and later.
      * Returns a short description of where it went.
      */
@@ -217,7 +217,7 @@ Times are in the phone's time zone; time_unix is seconds since 1970 UTC.
         val values = android.content.ContentValues().apply {
             put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, displayName)
             put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "application/zip")
-            put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, "Download/Pulseline")
+            put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, "Download/Systidal")
             put(android.provider.MediaStore.MediaColumns.IS_PENDING, 1)
         }
         val resolver = context.contentResolver
@@ -232,7 +232,7 @@ Times are in the phone's time zone; time_unix is seconds since 1970 UTC.
             resolver.delete(uri, null, null)
             throw e
         }
-        return "Downloads/Pulseline/$displayName"
+        return "Downloads/Systidal/$displayName"
     }
 
     fun share(context: Context, file: File) {
@@ -243,6 +243,6 @@ Times are in the phone's time zone; time_unix is seconds since 1970 UTC.
             putExtra(Intent.EXTRA_SUBJECT, file.name)
             addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         }
-        context.startActivity(Intent.createChooser(send, "Export Pulseline data").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+        context.startActivity(Intent.createChooser(send, "Export Systidal data").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 }

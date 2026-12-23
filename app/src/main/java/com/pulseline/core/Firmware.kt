@@ -2,13 +2,13 @@ package com.pulseline.core
 
 /**
  * The band's firmware version, as reported in Device Information (0x2A26), e.g. "G1-3.0.0-g634d2e05".
- * Every part of Pulseline's band protocol was worked out and checked on [TESTED].
+ * Every part of Systidal's band protocol was worked out and checked on [TESTED].
  */
 object Firmware {
     const val TESTED = "G1-3.0.0-g634d2e05"
 
     enum class Status(val label: String) {
-        TESTED("Tested with Pulseline"),
+        TESTED("Tested with Systidal"),
         SAME_RELEASE("Same release, different build"),
         NEWER("Newer than tested"),
         OLDER("Older than tested"),

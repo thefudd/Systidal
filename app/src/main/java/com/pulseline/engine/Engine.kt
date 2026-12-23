@@ -229,7 +229,7 @@ class Engine private constructor(private val context: Context) {
         val expected = b.readPending()
         val pending = expected ?: 0
         val clear = store.clearAfterSync && firmwareTrusted(b.info.value.firmware).also { ok ->
-            if (!ok && store.clearAfterSync) log("Band not cleared: firmware ${b.info.value.firmware} hasn't been checked with Pulseline yet")
+            if (!ok && store.clearAfterSync) log("Band not cleared: firmware ${b.info.value.firmware} hasn't been checked with Systidal yet")
         }
         var newRecords = 0
         var recordingsCleared = false
@@ -466,7 +466,7 @@ class Engine private constructor(private val context: Context) {
 
     private suspend fun refreshInfo(b: BandClient) = b.refreshInfo().also { noteFirmware(it.firmware) }
 
-    /** Clearing the band is only automatic on firmware Pulseline was tested on, or that the user has checked. */
+    /** Clearing the band is only automatic on firmware Systidal was tested on, or that the user has checked. */
     fun firmwareTrusted(version: String?): Boolean =
         version != null && (Firmware.status(version) == Firmware.Status.TESTED || store.firmwareApproved == version)
 

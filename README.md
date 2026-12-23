@@ -1,17 +1,18 @@
-# Pulseline
+# Systidal
 
-**Version 1.25** · see [CHANGELOG.md](CHANGELOG.md) for what changed in each release.
+**Version 1.26** · see [CHANGELOG.md](CHANGELOG.md) for what changed in each release.
+Until version 1.26 the app was called Pulseline.
 
 An Android app for the Hilo (Aktiia) band and cuff. It downloads the band's 30-second pulse
 recordings, shows heart rate, signal quality and movement, takes paired band-and-cuff readings,
 and tests whether your pulse shape can predict your blood pressure.
 
-Pulseline is not affiliated with Hilo or Aktiia and is not a medical device.
+Systidal is not affiliated with Hilo or Aktiia and is not a medical device.
 
 ## Build and install
 
 1. Install a recent Android Studio.
-2. **File > Open** and choose this `pulseline` folder. Let Gradle sync finish. If Studio offers to
+2. **File > Open** and choose this project's folder. Let Gradle sync finish. If Studio offers to
    install Android SDK Platform 37.2, accept.
 3. On your phone, turn on **Developer options > USB debugging** and connect it by USB.
 4. Choose your phone in the device menu and press **Run**.
@@ -32,12 +33,12 @@ Requires Android 12 or newer.
 The band keeps recordings and activity until it is told to delete them. Hilo does that after each
 sync (`CA FE` on the waveform channel, `07` on the activity channel).
 
-- **Using Hilo too:** leave **Devices > Clear band after sync** off (the default). Pulseline then
+- **Using Hilo too:** leave **Devices > Clear band after sync** off (the default). Systidal then
   leaves everything on the band for Hilo.
-- **Not using Hilo:** turn it on, or the band will fill up. Pulseline deletes only when every
+- **Not using Hilo:** turn it on, or the band will fill up. Systidal deletes only when every
   recording and activity packet is confirmed saved on the phone, the download had no gaps, and the
   band's waiting count didn't change during the sync (a change means a recording finished
-  mid-sync). Otherwise it waits for the next sync. Data cleared by Pulseline won't reach Hilo.
+  mid-sync). Otherwise it waits for the next sync. Data cleared by Systidal won't reach Hilo.
 
 Each sync also sets the band's clock to the phone's time in UTC, using the same message as Hilo
 (checked against Hilo's own clock writes).
@@ -48,7 +49,7 @@ With clearing off, Hilo should still receive everything. Confirm it before relyi
 
 1. Let Hilo sync, then **force stop** Hilo.
 2. Wear the band for an hour or two so it records something new.
-3. In Pulseline, tap **Sync now**. Note how many recordings it saved.
+3. In Systidal, tap **Sync now**. Note how many recordings it saved.
 4. Open Hilo and let it sync. Its readings for that period should appear as normal.
 
 ## Taking paired readings
@@ -111,11 +112,11 @@ standard deviations), or when the result would be more than 15 mmHg outside your
 
 ## In the background
 
-- **Sync** runs about every 3 hours, even with Pulseline closed, whenever the band is near the
+- **Sync** runs about every 3 hours, even with Systidal closed, whenever the band is near the
   phone with Bluetooth on. It waits if you're using the band in the app.
 - **Notifications** (allow them when asked): calibration due, band battery at 20% or lower, and
   no sync for a day. Each is sent once per occasion.
-- **Weekly backup**: a light copy is saved to `Downloads/Pulseline/pulseline-auto-DATE.zip`:
+- **Weekly backup**: a light copy is saved to `Downloads/Systidal/systidal-auto-DATE.zip`:
   every reading, recording measurement, activity, sleep and medication record, but not the
   Bluetooth capture, and waveforms only for paired recordings, so backups stay small. The two newest automatic
   backups are kept. Downloads you make yourself (full, with everything) are never deleted.
@@ -130,7 +131,7 @@ then tap **Done**. **Reset to default** puts them back in the original order.
 ## Light and dark
 
 Devices > Appearance: **Phone** follows your phone's dark theme setting, or choose **Light** or
-**Dark** for Pulseline only.
+**Dark** for Systidal only.
 
 ## Sleep, resting heart rate and HRV
 
@@ -162,7 +163,7 @@ dose and notes, and one of these schedules:
 Reminders arrive as notifications with Taken, Snooze 10 min and Skip buttons, and today's
 doses can be marked on the Today screen. Until you mark a dose taken or skipped, the reminder
 comes back every hour; it stops when the next dose is due or 12 hours after this one was. Reminders are on time if you allow "Alarms &
-reminders" for Pulseline (the Medications screen offers a button); otherwise they can be up
+reminders" for Systidal (the Medications screen offers a button); otherwise they can be up
 to 10 minutes late. They are set again after the phone restarts or the clock changes, including
 snoozed ones. If the phone was off when a dose was due, a "Missed reminder" notification appears once
 it is back on. Every
@@ -171,19 +172,19 @@ dose you mark goes into `medication_log.csv` in the data download.
 The list (`app/src/main/assets/bp_medications.csv`) has 95 common US blood pressure
 medicines and combination pills, with brand names and type. It was compiled by hand, because
 the workspace that built this couldn't reach NLM's RxNorm service. Edit the file to add
-entries. Pulseline doesn't check doses or interactions.
+entries. Systidal doesn't check doses or interactions.
 
 ## Band firmware
 
-Pulseline reads the band's firmware version on every sync. Everything was worked out on
+Systidal reads the band's firmware version on every sync. Everything was worked out on
 `G1-3.0.0-g634d2e05`. If the band reports a different version (for example, after the Hilo
 app updates it), you get a notification and Devices shows a "Band firmware" card. Until you
-tap "Readings look right", Pulseline won't clear data from the band, so nothing is lost if
-the new firmware sends data differently. Pulseline can't look up or install updates and
+tap "Readings look right", Systidal won't clear data from the band, so nothing is lost if
+the new firmware sends data differently. Systidal can't look up or install updates and
 never touches the band's firmware-update service.
 
 **If you connect the band to the Hilo app, Hilo may update its firmware, and there's no
-guarantee Pulseline will still work afterwards.** To be completely sure the firmware isn't
+guarantee Systidal will still work afterwards.** To be completely sure the firmware isn't
 updated, uninstall the Hilo app.
 
 ## Data saved for export
@@ -201,17 +202,17 @@ is decoded, so nothing is lost if decoding fails, a transfer is cut short or the
   Diagnostics)
 
 **Devices > Your data > Download** (also on Insights) saves all of it as one zip in
-`Downloads/Pulseline` on the phone; **Share** sends it to another app instead. `README.txt`
+`Downloads/Systidal` on the phone; **Share** sends it to another app instead. `README.txt`
 inside explains each file.
-Devices shows how much space it uses. Only **Delete all Pulseline data** removes it; it can also
-delete the backups in `Downloads/Pulseline` if you tick the box.
+Devices shows how much space it uses. Only **Delete all Systidal data** removes it; it can also
+delete the backups in `Downloads/Systidal` if you tick the box.
 
 **Devices > Your data > Restore from a backup** reads a download or weekly backup made with version
-1.18 or later. It only adds what's missing and never changes what is already on the phone. A
+1.18 or later, including those from before the rename, in `Downloads/Pulseline`. It only adds what's missing and never changes what is already on the phone. A
 download restores everything except the Bluetooth capture, damaged recordings and crash reports. A
 weekly backup restores the same, but only paired recordings keep their waveforms.
 
-With clearing off, the band keeps recordings, so each sync re-reads ones Pulseline already
+With clearing off, the band keeps recordings, so each sync re-reads ones Systidal already
 has. Duplicates are dropped from the decoded data.
 
 Each recording's measurements are saved in an index (`record_index.tsv`) when it first arrives,
@@ -228,7 +229,7 @@ In Android Studio, right-click `app/src/test/java` and choose **Run 'Tests in…
 
 ## Safety
 
-Use your cuff, not these estimates, for anything that matters. Don't use Pulseline to diagnose
+Use your cuff, not these estimates, for anything that matters. Don't use Systidal to diagnose
 anything, change medication or ignore symptoms.
 
 ## Project layout
@@ -243,7 +244,7 @@ anything, change medication or ignore symptoms.
 
 Copyright (C) 2026 thefudd
 
-Pulseline is free software, licensed under the GNU General Public License, version 3 or later
+Systidal is free software, licensed under the GNU General Public License, version 3 or later
 (GPL-3.0-or-later).
 You may use, change and share it, but if you distribute it or a modified version, you must provide
 the source code under the same license. It comes with no warranty. See [LICENSE](LICENSE).

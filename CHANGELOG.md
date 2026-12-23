@@ -1,7 +1,14 @@
-# Pulseline changelog
+# Systidal changelog
 
 Each release goes up by 0.01 (1.11, 1.12, …). The version is shown at the top of README.md
-and at the bottom of "What Pulseline does and doesn't do" in Devices.
+and at the bottom of "What Systidal does and doesn't do" in Devices.
+
+## 1.26 (Dec 23, 2026)
+
+- Pulseline is now called Systidal. It updates in place: everything on your phone is kept
+- New icon: a rolling tide with a heartbeat rising out of it, also in the notification and themed icons
+- New downloads and weekly backups go to Downloads/Systidal. Backups in Downloads/Pulseline can still be
+  restored, and old weekly ones are tidied up as before
 
 ## 1.25 (Dec 23, 2026)
 
@@ -54,15 +61,15 @@ and at the bottom of "What Pulseline does and doesn't do" in Devices.
 - If the phone was off when a dose was due, a "Missed reminder" notification appears when it's back on
 - Snoozed medication reminders survive a restart
 - Restore from a backup (Devices > Your data), for backups made with this version or later
-- Delete all data can also delete the backups in Downloads/Pulseline, and says what it leaves behind
+- Delete all data can also delete the backups in Downloads/Systidal, and says what it leaves behind
 - Turning on Weekly backup takes effect right away, even if background sync is off
 
 ## 1.17 (Dec 21, 2026)
 
-- If the band or cuff disconnects during a measurement, Pulseline says so right away instead of waiting up to two minutes
+- If the band or cuff disconnects during a measurement, Systidal says so right away instead of waiting up to two minutes
 - Stopping while it is still connecting closes the connection, so the next attempt starts clean
 - A late Bluetooth reply is no longer mistaken for the answer to a newer request
-- If the band or cuff stops answering, Pulseline reconnects before the next sync or reading
+- If the band or cuff stops answering, Systidal reconnects before the next sync or reading
 - Today screen order: Band first, then blood pressure, activity, sleep and pulse, with Medication last
 - Tests for the new connection handling
 

@@ -64,14 +64,14 @@ object Notifier {
         }
     }
 
-    /** The band reported firmware Pulseline wasn't tested on (or it changed). Sent once per new version. */
+    /** The band reported firmware Systidal wasn't tested on (or it changed). Sent once per new version. */
     fun firmware(context: Context, previous: String?, version: String, status: com.pulseline.core.Firmware.Status) {
         val tested = status == com.pulseline.core.Firmware.Status.TESTED
         val title = if (previous == null) "Band firmware not yet tested" else "Band firmware updated"
         val text = buildString {
             append(if (previous == null) "Your band runs $version." else "Your band went from $previous to $version.")
-            if (tested) append(" Pulseline was tested on this version.")
-            else append(" Pulseline was tested on ${com.pulseline.core.Firmware.TESTED}, so check that recordings, steps and sleep still look right." +
+            if (tested) append(" Systidal was tested on this version.")
+            else append(" Systidal was tested on ${com.pulseline.core.Firmware.TESTED}, so check that recordings, steps and sleep still look right." +
                 " Clearing the band is paused until you confirm in Devices.")
         }
         post(context, ID_FIRMWARE, title, text)
@@ -112,7 +112,7 @@ object Notifier {
         if (store.bandAddress != null && last > 0 && now - last > STALE_AFTER_SEC && store.notifiedStaleSince != last) {
             post(
                 context, ID_STALE, "Band hasn't synced in a day",
-                "Pulseline couldn't reach your band. Keep it near your phone with Bluetooth on, or open Pulseline and tap Sync now.",
+                "Systidal couldn't reach your band. Keep it near your phone with Bluetooth on, or open Systidal and tap Sync now.",
             )
             store.notifiedStaleSince = last
             engine.log("Reminder sent: no sync for a day")

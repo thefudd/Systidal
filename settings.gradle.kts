@@ -15,5 +15,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-rootProject.name = "Pulseline"
+rootProject.name = "Systidal"
 include(":app")

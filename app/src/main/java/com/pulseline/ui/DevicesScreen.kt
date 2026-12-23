@@ -127,13 +127,13 @@ fun DevicesScreen(vm: MainViewModel, state: UiState) {
         SectionCard(title = "In the background", icon = Icons.Rounded.Schedule) {
             SettingRow(
                 "Sync automatically",
-                "Every ${com.pulseline.engine.BackgroundSync.INTERVAL_HOURS} hours, even with Pulseline closed, while the band is near your phone.",
+                "Every ${com.pulseline.engine.BackgroundSync.INTERVAL_HOURS} hours, even with Systidal closed, while the band is near your phone.",
                 state.backgroundSync,
             ) { vm.setBackgroundSync(it) }
             Spacer(Modifier.height(12.dp))
             SettingRow(
                 "Weekly backup",
-                "Saves a light copy (readings and measurements, not raw waveforms) to Downloads/Pulseline once a week, keeping the latest two. " +
+                "Saves a light copy (readings and measurements, not raw waveforms) to Downloads/Systidal once a week, keeping the latest two. " +
                     (if (state.lastBackup > 0) "Last backup: ${Fmt.dayTime(state.lastBackup)}." else "No backup yet."),
                 state.autoBackup,
             ) { vm.setAutoBackup(it) }
@@ -196,7 +196,7 @@ fun DevicesScreen(vm: MainViewModel, state: UiState) {
                 if (state.clearAfterSync)
                     "After each sync, the band deletes what it sent, but only once every recording and activity packet " +
                         "is confirmed saved on this phone and nothing new arrived during the sync. Otherwise it waits " +
-                        "until the next sync." + if (hilo) " Hilo will not receive data that Pulseline has cleared." else ""
+                        "until the next sync." + if (hilo) " Hilo will not receive data that Systidal has cleared." else ""
                 else
                     if (hilo) "The band keeps everything until Hilo collects it, so each sync downloads it again."
                     else "The band keeps everything, so each sync downloads it again and the band slowly fills up.",
@@ -212,7 +212,7 @@ fun DevicesScreen(vm: MainViewModel, state: UiState) {
         SectionCard(title = "Diagnostics", icon = Icons.Rounded.BugReport) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedButton(onClick = { cuffTable = vm.cuffTable() }) { Text("Cuff table") }
-                OutlinedButton(onClick = { scope.launch { clipboard.setClipEntry(ClipData.newPlainText("Pulseline log", log.joinToString("\n")).toClipEntry()) } }) { Text("Copy log") }
+                OutlinedButton(onClick = { scope.launch { clipboard.setClipEntry(ClipData.newPlainText("Systidal log", log.joinToString("\n")).toClipEntry()) } }) { Text("Copy log") }
             }
             cuffTable?.let {
                 Spacer(Modifier.height(10.dp))
@@ -222,7 +222,7 @@ fun DevicesScreen(vm: MainViewModel, state: UiState) {
             if (crashes.isNotEmpty()) {
                 Spacer(Modifier.height(10.dp))
                 Notice(
-                    "Pulseline has crashed ${crashes.size} time${if (crashes.size == 1) "" else "s"} (latest ${crashes.last().name.removePrefix("crash-").take(8).let { "${it.substring(0, 4)}-${it.substring(4, 6)}-${it.substring(6, 8)}" }}). " +
+                    "Systidal has crashed ${crashes.size} time${if (crashes.size == 1) "" else "s"} (latest ${crashes.last().name.removePrefix("crash-").take(8).let { "${it.substring(0, 4)}-${it.substring(4, 6)}-${it.substring(6, 8)}" }}). " +
                         "The details are included when you download your data.",
                     Icons.Rounded.BugReport, MaterialTheme.colorScheme.error,
                 )
@@ -236,7 +236,7 @@ fun DevicesScreen(vm: MainViewModel, state: UiState) {
             OutlinedButton(onClick = vm::disconnectAll) { Text("Disconnect devices") }
         }
 
-        SectionCard(title = "What Pulseline does and doesn't do", icon = Icons.Rounded.Shield) {
+        SectionCard(title = "What Systidal does and doesn't do", icon = Icons.Rounded.Shield) {
             val lines = listOf(
                 "Reads the band's recordings, activity and battery, and starts on-demand recordings.",
                 if (state.clearAfterSync) "Clears data from the band only after it is saved on this phone."
@@ -249,7 +249,7 @@ fun DevicesScreen(vm: MainViewModel, state: UiState) {
             )
             lines.forEach { Text("•  $it", style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 2.dp)) }
             Spacer(Modifier.height(8.dp))
-            Text("Pulseline version ${com.pulseline.BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Systidal version ${com.pulseline.BuildConfig.VERSION_NAME}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
 
         SectionCard(title = "Your data", icon = Icons.Rounded.Folder) {
@@ -268,7 +268,7 @@ fun DevicesScreen(vm: MainViewModel, state: UiState) {
             Spacer(Modifier.height(12.dp))
             Text("Download all data", style = MaterialTheme.typography.titleSmall)
             Text(
-                "Saves a zip to Downloads/Pulseline, or shares it to another app. Includes every recording, " +
+                "Saves a zip to Downloads/Systidal, or shares it to another app. Includes every recording, " +
                     "cuff reading, activity entry and the raw capture, with a guide to each file.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -295,14 +295,14 @@ fun DevicesScreen(vm: MainViewModel, state: UiState) {
             Spacer(Modifier.height(12.dp))
             Text("Delete all data", style = MaterialTheme.typography.titleSmall)
             Text(
-                "Removes everything Pulseline has stored on this phone. Download it first if you want a copy.",
+                "Removes everything Systidal has stored on this phone. Download it first if you want a copy.",
                 style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(Modifier.height(8.dp))
             OutlinedButton(onClick = { confirmWipe = true }, enabled = state.busy == null) {
                 Icon(Icons.Rounded.DeleteForever, contentDescription = null)
                 Spacer(Modifier.width(8.dp))
-                Text("Delete all Pulseline data")
+                Text("Delete all Systidal data")
             }
         }
         Spacer(Modifier.height(8.dp))
@@ -314,14 +314,14 @@ fun DevicesScreen(vm: MainViewModel, state: UiState) {
         LaunchedEffect(Unit) { backups = vm.savedBackups() }
         AlertDialog(
             onDismissRequest = { confirmWipe = false },
-            title = { Text("Delete all Pulseline data?") },
+            title = { Text("Delete all Systidal data?") },
             text = {
                 Column {
                     Text("This permanently removes every recording, paired reading, activity entry and raw capture from this phone. Export first if you want a copy. Nothing on the band${if (hilo) " or in Hilo" else ""} is affected.")
                     Spacer(Modifier.height(12.dp))
                     Text(
-                        if (backups == 0) "Any backups in Downloads/Pulseline, and copies you shared, stay where they are."
-                        else "Copies you shared or moved, and backups from before Pulseline was last installed, stay where they are.",
+                        if (backups == 0) "Any backups in Downloads/Systidal, and copies you shared, stay where they are."
+                        else "Copies you shared or moved, and backups from before Systidal was last installed, stay where they are.",
                         style = MaterialTheme.typography.bodySmall,
                     )
                     if (backups > 0) {
@@ -331,7 +331,7 @@ fun DevicesScreen(vm: MainViewModel, state: UiState) {
                         ) {
                             Checkbox(checked = alsoBackups, onCheckedChange = null)
                             Spacer(Modifier.width(8.dp))
-                            Text("Also delete $backups backup${if (backups == 1) "" else "s"} in Downloads/Pulseline")
+                            Text("Also delete $backups backup${if (backups == 1) "" else "s"} in Downloads/Systidal")
                         }
                     }
                 }
@@ -382,7 +382,7 @@ private fun FirmwareCard(vm: MainViewModel, state: UiState) {
         val updateWarning = @Composable {
             Spacer(Modifier.height(10.dp))
             Notice(
-                "If you connect the band to the Hilo app, Hilo may update its firmware, and there's no guarantee Pulseline " +
+                "If you connect the band to the Hilo app, Hilo may update its firmware, and there's no guarantee Systidal " +
                     "will still work afterwards. " +
                     if (hilo) "To be completely sure the firmware isn't updated, uninstall the Hilo app."
                     else "The Hilo app isn't installed on this phone, so it can't update the band from here.",
@@ -403,8 +403,8 @@ private fun FirmwareCard(vm: MainViewModel, state: UiState) {
         if (status != com.pulseline.core.Firmware.Status.TESTED && !approved) {
             Spacer(Modifier.height(10.dp))
             Notice(
-                "Pulseline wasn't tested on this version. Check that new recordings, heart rate, steps and sleep look right." +
-                    if (state.clearAfterSync) " Until you confirm, Pulseline leaves data on the band." else "",
+                "Systidal wasn't tested on this version. Check that new recordings, heart rate, steps and sleep look right." +
+                    if (state.clearAfterSync) " Until you confirm, Systidal leaves data on the band." else "",
                 Icons.Rounded.Memory, MaterialTheme.colorScheme.tertiary,
             )
             Spacer(Modifier.height(6.dp))
@@ -417,8 +417,8 @@ private fun FirmwareCard(vm: MainViewModel, state: UiState) {
         }
         Spacer(Modifier.height(10.dp))
         Text(
-            "Pulseline checks the version on every sync and tells you when it changes. Updates themselves come only from the Hilo app: " +
-                "Pulseline can't look up or install firmware, and never touches the band's update service.",
+            "Systidal checks the version on every sync and tells you when it changes. Updates themselves come only from the Hilo app: " +
+                "Systidal can't look up or install firmware, and never touches the band's update service.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         updateWarning()

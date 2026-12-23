@@ -220,7 +220,7 @@ fun MedicationsScreen(vm: MainViewModel, onEdit: (String?) -> Unit) {
         if (reminding && !exactOk) {
             SectionCard {
                 Notice(
-                    "Reminders may arrive up to 10 minutes late. Allow \"Alarms & reminders\" for Pulseline to get them on time.",
+                    "Reminders may arrive up to 10 minutes late. Allow \"Alarms & reminders\" for Systidal to get them on time.",
                     Icons.Rounded.Alarm,
                 )
                 TextButton(onClick = {
@@ -291,7 +291,7 @@ fun MedicationsScreen(vm: MainViewModel, onEdit: (String?) -> Unit) {
         }
 
         Text(
-            "Pulseline only reminds you and keeps a record. It doesn't check doses, interactions or whether a medicine is right for you. " +
+            "Systidal only reminds you and keeps a record. It doesn't check doses, interactions or whether a medicine is right for you. " +
                 "Take medicines as your prescriber directed, and ask your pharmacist what to do if you miss a dose.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp),

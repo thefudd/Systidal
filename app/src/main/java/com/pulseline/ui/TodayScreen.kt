@@ -112,7 +112,7 @@ fun TodayScreen(
                         Notice(
                             when {
                                 state.clearAfterSync -> "Clearing is on: the band deletes data after each sync once it's saved here."
-                                hilo -> "Close the Hilo app first. Pulseline leaves all data on the band, so Hilo still gets it."
+                                hilo -> "Close the Hilo app first. Systidal leaves all data on the band, so Hilo still gets it."
                                 else -> "Clearing is off, so data stays on the band and it will fill up. Turn on clearing in Devices."
                             },
                             Icons.Rounded.Info,

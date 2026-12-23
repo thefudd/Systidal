@@ -11,7 +11,7 @@ import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 
 /**
- * The part of a backup zip that Pulseline can read back: its own files, in the restore/ folder.
+ * The part of a backup zip that Systidal can read back: its own files, in the restore/ folder.
  * The CSV files beside it are for people and other programs.
  */
 object Restore {
@@ -52,11 +52,11 @@ object Restore {
         }
         val v = version
         return when {
-            v != null && v > VERSION -> throw IOException("this backup is from a newer version of Pulseline. Update the app first.")
+            v != null && v > VERSION -> throw IOException("this backup is from a newer version of Systidal. Update the app first.")
             v != null -> files
             files.isNotEmpty() -> throw IOException("this backup is incomplete.")
             isExport -> throw IOException("this backup was made before version 1.18, so it can't be restored.")
-            else -> throw IOException("this isn't a Pulseline backup.")
+            else -> throw IOException("this isn't a Systidal backup.")
         }
     }
 

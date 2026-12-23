@@ -238,7 +238,7 @@ object MedReminders {
     }
 }
 
-/** Receives the reminder alarms and the notification buttons. Not exported: only Pulseline can send to it. */
+/** Receives the reminder alarms and the notification buttons. Not exported: only Systidal can send to it. */
 class MedAlarmReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val meds = Engine.get(context).medications

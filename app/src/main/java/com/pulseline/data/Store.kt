@@ -83,7 +83,7 @@ class Store(
         get() = prefs.getBoolean("backgroundSync", true)
         set(v) = prefs.edit { putBoolean("backgroundSync", v) }
 
-    /** Weekly automatic copy of all data to Downloads/Pulseline. On by default. */
+    /** Weekly automatic copy of all data to Downloads/Systidal. On by default. */
     var autoBackup: Boolean
         get() = prefs.getBoolean("autoBackup", true)
         set(v) = prefs.edit { putBoolean("autoBackup", v) }
@@ -534,7 +534,7 @@ class Store(
         return added.size
     }
 
-    /** Bytes used by everything Pulseline has stored. */
+    /** Bytes used by everything Systidal has stored. */
     fun storageBytes(): Long = root.walkTopDown().filter { it.isFile }.sumOf { it.length() }
 
     @Synchronized

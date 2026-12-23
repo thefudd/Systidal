@@ -174,7 +174,7 @@ fun PulselineApp(vm: MainViewModel = viewModel(), openRequest: String? = null, o
         showSleep -> "Sleep"
         showDevices -> "Devices"
         recording != null -> "Recording"
-        else -> if (tab == Tab.TODAY) "Pulseline" else tab.label
+        else -> if (tab == Tab.TODAY) "Systidal" else tab.label
     }
 
     Scaffold(
@@ -182,7 +182,7 @@ fun PulselineApp(vm: MainViewModel = viewModel(), openRequest: String? = null, o
             Column {
                 TopAppBar(
                     title = {
-                        if (title == "Pulseline") {
+                        if (title == "Systidal") {
                             Row(verticalAlignment = Alignment.Bottom) {
                                 Text(title)
                                 Text(
@@ -290,10 +290,10 @@ private fun PermissionScreen(needsSettings: Boolean, onGrant: () -> Unit, onSett
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Icon(Icons.Rounded.Favorite, contentDescription = null, tint = MaterialTheme.colorScheme.tertiary, modifier = Modifier.padding(8.dp))
-        Text("Pulseline", style = MaterialTheme.typography.headlineSmall)
+        Text("Systidal", style = MaterialTheme.typography.headlineSmall)
         Spacer(Modifier.height(8.dp))
         Text(
-            "Pulseline needs permission to find and connect to your band and cuff over Bluetooth. " +
+            "Systidal needs permission to find and connect to your band and cuff over Bluetooth. " +
                 "It doesn't use your location.",
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

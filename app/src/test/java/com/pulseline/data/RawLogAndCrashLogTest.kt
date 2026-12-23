@@ -37,7 +37,7 @@ class RawLogAndCrashLogTest {
         val dir = tempDir()
         val f = CrashLog.write(dir, "1.14", "15 (API 35)", "main", IllegalStateException("boom"))
         val text = f.readText()
-        assertTrue(text.contains("Pulseline version: 1.14"))
+        assertTrue(text.contains("Systidal version: 1.14"))
         assertTrue(text.contains("IllegalStateException: boom"))
         repeat(30) { CrashLog.write(dir, "1.14", "15", "main", RuntimeException("x$it"), nowMs = 1_800_000_000_000L + it * 1000L) }
         assertEquals(CrashLog.KEEP, dir.listFiles()!!.size)

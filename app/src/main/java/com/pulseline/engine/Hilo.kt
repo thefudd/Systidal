@@ -6,7 +6,7 @@ import android.content.Intent
 /**
  * Whether the Hilo (formerly Aktiia) app is installed. Its package name isn't known for certain,
  * so this looks through launchable apps for one named Hilo or Aktiia. The manifest's <queries>
- * entry lets Pulseline see launchable apps.
+ * entry lets Systidal see launchable apps.
  */
 object Hilo {
     fun installed(context: Context): Boolean = runCatching {

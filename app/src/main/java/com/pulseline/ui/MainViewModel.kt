@@ -428,7 +428,7 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         engine.dataChanged()
     }
 
-    /** How many backups and downloads are in Downloads/Pulseline, as far as Android lets Pulseline see. */
+    /** How many backups and downloads are in Downloads/Systidal, as far as Android lets Systidal see. */
     suspend fun savedBackups(): Int = withContext(Dispatchers.IO) { runCatching { Backup.saved(getApplication()).size }.getOrDefault(0) }
 
     fun restore(file: Uri) = launchJob("Restoring") {
@@ -453,9 +453,9 @@ class MainViewModel(app: Application) : AndroidViewModel(app) {
         recompute()
         say(
             when {
-                leftBehind != 0 -> "Pulseline's data was deleted, but some backups weren't. Delete them in the Files app, under Downloads/Pulseline."
-                alsoBackups -> "All Pulseline data and backups deleted. Nothing on the band was changed."
-                else -> "All Pulseline data deleted. Nothing on the band was changed."
+                leftBehind != 0 -> "Systidal's data was deleted, but some backups weren't. Delete them in the Files app, under Downloads/Systidal."
+                alsoBackups -> "All Systidal data and backups deleted. Nothing on the band was changed."
+                else -> "All Systidal data deleted. Nothing on the band was changed."
             }
         )
     }

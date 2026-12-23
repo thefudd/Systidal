@@ -221,7 +221,7 @@ fun InsightsScreen(vm: MainViewModel, state: UiState) {
 
         SectionCard(title = "Export", icon = Icons.Rounded.IosShare) {
             Text(
-                "Download saves a zip to your phone's Downloads folder; Share sends it to another app. It holds everything Pulseline has saved: recordings with their measurements and raw waveforms, incomplete recordings, every cuff reading, activity, the model test, and a raw capture of every byte exchanged with the band and cuff in the last 14 days.",
+                "Download saves a zip to your phone's Downloads folder; Share sends it to another app. It holds everything Systidal has saved: recordings with their measurements and raw waveforms, incomplete recordings, every cuff reading, activity, the model test, and a raw capture of every byte exchanged with the band and cuff in the last 14 days.",
                 style = MaterialTheme.typography.bodyMedium,
             )
             Spacer(Modifier.height(12.dp))
@@ -229,7 +229,7 @@ fun InsightsScreen(vm: MainViewModel, state: UiState) {
         }
 
         Notice(
-            "Pulseline is an experimental tool, not a medical device. Don't use it to diagnose anything, change medication or ignore symptoms. Use a validated cuff and talk to your doctor.",
+            "Systidal is an experimental tool, not a medical device. Don't use it to diagnose anything, change medication or ignore symptoms. Use a validated cuff and talk to your doctor.",
             Icons.Rounded.Shield,
         )
         Spacer(Modifier.height(8.dp))

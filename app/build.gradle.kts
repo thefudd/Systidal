@@ -14,8 +14,8 @@ android {
         minSdk = 31
         targetSdk = 35
         // Each release goes up by 0.01 (1.11, 1.12, …), and versionCode by 1 so Android installs it as an update.
-        versionCode = 125
-        versionName = "1.25"
+        versionCode = 126
+        versionName = "1.26"
     }
 
     // If keystore/debug.keystore exists in the project, every computer signs the app with it, so

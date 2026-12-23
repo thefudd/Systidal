@@ -32,9 +32,9 @@ object CrashLog {
         val trace = StringWriter().also { error.printStackTrace(PrintWriter(it)) }.toString()
         val f = File(dir, "crash-${nameFmt.format(at)}.txt")
         f.writeText(
-            "Pulseline crash report\n" +
+            "Systidal crash report\n" +
                 "Time: ${timeFmt.format(at)}\n" +
-                "Pulseline version: $appVersion\n" +
+                "Systidal version: $appVersion\n" +
                 "Android version: $androidVersion\n" +
                 "Thread: $thread\n\n" + trace
         )

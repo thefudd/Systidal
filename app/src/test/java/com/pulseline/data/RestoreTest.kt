@@ -105,7 +105,7 @@ class RestoreTest {
         val zip = backup(oldPhone(), full = true); val new = newStore("new")
         fun message(bytes: ByteArray) = assertThrows(IOException::class.java) { restore(bytes, new) }.message!!
         assertTrue("incomplete" in message(zip.copyOf(zip.size / 2)))
-        assertTrue("isn't a Pulseline backup" in message(ByteArray(500) { 7 }))
+        assertTrue("isn't a Systidal backup" in message(ByteArray(500) { 7 }))
         assertTrue("before version 1.18" in message(zipOf("recordings.csv" to "x")))
         assertTrue("newer version" in message(zipOf("restore/complete.txt" to "2")))
         assertTrue("damaged" in message(zipOf("restore/pairs.json" to "[{", "restore/complete.txt" to "1")))
