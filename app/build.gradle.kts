@@ -24,7 +24,7 @@ android {
 
     // If keystore/debug.keystore exists in the project, every computer signs the app with it, so
     // a build from any computer updates the installed app instead of needing an uninstall.
-    // Copy your existing key there once (see keystore/README.txt). Without it, Android Studio
+    // Copy your existing key there once (see Signing keys in README.md). Without it, Android Studio
     // uses this computer's own debug key, as before.
     val sharedKeystore = rootProject.file("keystore/debug.keystore")
     // The release key for published builds, described by keystore/release.properties (storeFile,

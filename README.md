@@ -24,7 +24,32 @@ Requires Android 12 or newer.
 ## Publishing
 
 Published builds must be signed with your own release key, not the debug key. See
-`keystore/README.txt`. Without the release key, release builds come out unsigned.
+[Signing keys](#signing-keys). Without the release key, release builds come out unsigned.
+
+## Signing keys
+
+Signing keys go in a folder named `keystore` inside the project. Create it if it isn't there. Git
+ignores the whole folder: never commit keys, and keep backups somewhere private.
+
+**Debug key (everyday builds from Android Studio).** Put your Android debug signing key in the
+folder as `debug.keystore`. Android only lets an app be updated by a build signed with the same key.
+Copy the same key to each computer you build from, and every build updates Systidal on your phone
+and keeps its data. Without it, the build uses that computer's own debug key. The build expects a
+standard Android debug key (password `android`, alias `androiddebugkey`). Don't use it to publish
+the app.
+
+**Release key (published builds).** Put your own release key in the folder (for example
+`release.jks`) with a file named `release.properties` next to it:
+
+```
+storeFile=release.jks
+storePassword=...
+keyAlias=...
+keyPassword=...
+```
+
+Losing the release key means you can never publish an update to the same app again, so back up both
+files somewhere safe and private (for example an encrypted drive or password manager).
 
 ## First run
 
